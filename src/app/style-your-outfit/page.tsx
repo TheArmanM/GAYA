@@ -135,7 +135,7 @@ function LookSection({
       className="scroll-mt-28 border-t border-gaya-blush/70 py-10 min-[820px]:py-16"
     >
       <div
-        className={`grid gap-[clamp(28px,5vw,72px)] min-[820px]:items-start ${
+        className={`@container grid gap-[clamp(28px,5vw,72px)] min-[820px]:items-start ${
           flip ? "min-[820px]:grid-cols-[6fr_5fr]" : "min-[820px]:grid-cols-[5fr_6fr]"
         }`}
       >
@@ -167,7 +167,7 @@ function LookSection({
             </p>
           )}
 
-          <ul className="mt-7 space-y-2.5">
+          <ul className="mt-7 max-h-[min(430px,62vh)] space-y-2.5 overflow-y-auto pr-1.5 [scrollbar-color:#E8C4C4_transparent] [scrollbar-width:thin] min-[820px]:max-h-[max(180px,calc(((100cqw-clamp(28px,5vw,72px))*5/11*1.25)-264px))]">
             {bundle.items.map((item, i) => (
               <ProductRow key={`${item.role}-${item.product?.id ?? i}`} item={item} />
             ))}
