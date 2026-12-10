@@ -43,6 +43,11 @@ export async function fetchProducts(): Promise<Product[]> {
           data.originalPrice == null ? undefined : toNumber(data.originalPrice),
         category: String(data.category ?? ""),
         image: String(data.image ?? ""),
+        images: Array.isArray(data.images)
+          ? data.images.map((u) => String(u)).filter(Boolean)
+          : data.image
+            ? [String(data.image)]
+            : [],
         badge: data.badge ? String(data.badge) : undefined,
         marketplace: String(data.marketplace ?? ""),
         destination: destinationFromMarketplace(

@@ -43,12 +43,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Web ini adalah etalase produk affiliate: pengunjung **tidak perlu akun** — alurnya masuk web, memilih produk, lalu klik tombol beli yang mengarahkan ke Shopee/TikTok/Lynk.id/Clicky. Tidak ada registrasi atau login publik di aplikasi. Login admin ada di `/admin/login` (tidak ditautkan dari navbar).
 
-**Sumber data produk adalah Google Sheet** (tab `Products`), diakses lewat Apps Script Web App. Dashboard admin menampilkan jumlah produk, pengunjung unik per hari, dan tabel produk dengan fitur CRUD (tambah/edit/hapus) yang tersimpan ke Sheet.
+**Sumber data produk adalah Google Sheet** (tab `Products`), diakses lewat Apps Script Web App. Dashboard admin menampilkan jumlah produk, pengunjung unik per hari (grafik garis 7 hari), dan tabel produk dengan fitur CRUD (tambah/edit/hapus) yang tersimpan ke Sheet. Form tambah produk berupa popup berisi nama, harga, kategori, direct ke (Shopee/TikTok/Lynk.id/Clicky), **upload 3–4 gambar ke Firebase Storage** (bukan URL), dan link affiliate; URL gambar hasil upload disimpan di kolom `images` (JSON) pada Sheet.
 
 Penyiapan sekali saja:
 
 1. Aktifkan Authentication (Email/Password) di Firebase Console dan buat akun admin **manual** di Authentication > Users. Jangan buat halaman daftar untuk pengunjung.
-2. Buat Google Sheet, tempel isi `apps-script/Code.gs` ke Extensions > Apps Script, jalankan `setupSheets()` sekali, atur Script Property `SHEET_TOKEN`, lalu Deploy > Web app (Execute as: Me, Who has access: Anyone) dan salin URL `/exec`.
+2. Buat Google Sheet, tempel isi `apps-script/Code.gs` ke Extensions > Apps Script, jalankan `setupSheets()` sekali, atur Script Property `SHEET_TOKEN`, lalu Deploy > Web app (Execute as: Me, Who has access: Anyone) dan salin URL `/exec`. Untuk Sheet lama, tambahkan header `images` di kolom setelah `affiliateUrl` pada tab `Products`.
 3. Isi env server `.env.local` (dan di Vercel untuk semua environment): `GOOGLE_SHEET_WEBAPP_URL`, `GOOGLE_SHEET_TOKEN`, `ADMIN_EMAIL`, di samping `NEXT_PUBLIC_FIREBASE_*` (lihat `.env.example`). Token Sheet adalah rahasia server — jangan pakai prefix `NEXT_PUBLIC_`, jangan commit.
 4. Deploy `firestore.rules` dan `storage.rules` (email admin sudah tertera di dalamnya).
 5. Jalankan `npm run seed:sheet` untuk mengunggah produk awal dari `src/data/products.ts` ke Sheet.

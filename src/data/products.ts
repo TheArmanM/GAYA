@@ -34,6 +34,7 @@ export type Product = {
   originalPrice?: number;
   category: string;
   image: string;
+  images: string[];
   badge?: string;
   marketplace: string;
   destination: Destination;
@@ -106,6 +107,7 @@ export const products: Product[] = [
     category: "tops",
     image:
       "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600",
+    images: ["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600"],
     badge: "New",
     marketplace: "Shopee",
     destination: "shopee",
@@ -119,6 +121,7 @@ export const products: Product[] = [
     category: "dress",
     image:
       "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600",
+    images: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600"],
     badge: "Hot",
     marketplace: "TikTok Shop",
     destination: "tiktok",
@@ -132,6 +135,7 @@ export const products: Product[] = [
     category: "tops",
     image:
       "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600",
+    images: ["https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600"],
     badge: "New",
     marketplace: "Tokopedia",
     destination: "lynk.id",
@@ -145,6 +149,7 @@ export const products: Product[] = [
     category: "dress",
     image:
       "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600",
+    images: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600"],
     badge: "Sale",
     marketplace: "Shopee",
     destination: "shopee",
@@ -158,6 +163,7 @@ export const products: Product[] = [
     category: "denim",
     image:
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600",
+    images: ["https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600"],
     badge: "Popular",
     marketplace: "Lazada",
     destination: "lynk.id",
@@ -171,6 +177,7 @@ export const products: Product[] = [
     category: "shoes",
     image:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+    images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"],
     badge: "Hot",
     marketplace: "Shopee",
     destination: "shopee",
@@ -184,6 +191,7 @@ export const products: Product[] = [
     category: "bags",
     image:
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",
+    images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600"],
     badge: "New",
     marketplace: "Tokopedia",
     destination: "lynk.id",
@@ -197,6 +205,7 @@ export const products: Product[] = [
     category: "dress",
     image:
       "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
+    images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600"],
     badge: "Sale",
     marketplace: "TikTok Shop",
     destination: "tiktok",

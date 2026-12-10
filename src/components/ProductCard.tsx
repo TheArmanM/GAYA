@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { Product } from "@/data/products";
 import { ExternalLink } from "lucide-react";
 
@@ -6,6 +9,9 @@ type Props = {
 };
 
 export default function ProductCard({ product }: Props) {
+  const images = product.images?.length ? product.images : product.image ? [product.image] : [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeImage = images[activeIndex] ?? product.image;
   return (
     <article className="group bg-white border border-[#f0e8e2] rounded-2xl overflow-hidden hover:shadow-xl transition duration-300">
 
@@ -17,7 +23,7 @@ export default function ProductCard({ product }: Props) {
         )}
 
         <img
-          src={product.image}
+          src={activeImage}
           alt={product.name}
           className="w-full aspect-[4/5] object-cover group-hover:scale-105 transition duration-500"
         />
@@ -26,6 +32,25 @@ export default function ProductCard({ product }: Props) {
           {product.marketplace}
         </span>
       </div>
+
+      {images.length > 1 && (
+        <div className="flex gap-2 px-3 pt-3">
+          {images.map((url, index) => (
+            <button
+              key={`${url}-${index}`}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              aria-label={`Lihat gambar ${index + 1} ${product.name}`}
+              className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition ${
+                index === activeIndex ? "border-[#e6504b]" : "border-transparent opacity-70 hover:opacity-100"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" className="w-full h-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="p-3 sm:p-4">
         <h3 className="font-semibold text-sm text-[#292522] line-clamp-1">

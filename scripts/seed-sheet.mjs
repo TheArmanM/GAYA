@@ -59,6 +59,7 @@ for (const product of products) {
     await sheetAction("create", {
       id,
       ...rest,
+      images: JSON.stringify(product.images ?? [product.image]),
       price: String(rest.price),
       originalPrice: rest.originalPrice == null ? "" : String(rest.originalPrice),
       badge: rest.badge ?? "",

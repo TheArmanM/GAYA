@@ -22,6 +22,7 @@ export type ProductInput = {
   originalPrice?: number;
   category: string;
   image: string;
+  images: string[];
   badge?: string;
   destination: Destination;
   affiliateUrl: string;
@@ -34,6 +35,19 @@ function toNumber(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+function parseImagesCell(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((u) => String(u).trim()).filter(Boolean);
+  if (typeof value === "string" && value.trim().startsWith("[")) {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) return parsed.map((u) => String(u).trim()).filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 export function normalizeSheetProduct(row: RawRow): Product {
   const destination = isDestination(row.destination)
     ? row.destination
@@ -42,13 +56,24 @@ export function normalizeSheetProduct(row: RawRow): Product {
     row.originalPrice == null || row.originalPrice === ""
       ? undefined
       : toNumber(row.originalPrice);
+  const parsedImages = parseImagesCell(row.images);
+  // Kompatibilitas dengan Apps Script lama (v2, belum ada kolom images):
+  // multi-gambar disimpan di kolom image dipisah baris baru.
+  const image = String(row.image ?? parsedImages[0] ?? "");
+  const images = parsedImages.length
+    ? parsedImages
+    : image
+      .split(/[\n|]+/)
+      .map((u) => u.trim())
+      .filter(Boolean);
   return {
     id: String(row.id ?? ""),
     name: String(row.name ?? ""),
     price: toNumber(row.price),
     originalPrice: originalPrice || undefined,
     category: String(row.category ?? ""),
-    image: String(row.image ?? ""),
+    image: images[0] ?? image,
+    images: images.length ? images : image ? [image] : [],
     badge: row.badge ? String(row.badge) : undefined,
     marketplace: getDestinationLabel(destination),
     destination,
@@ -62,6 +87,11 @@ export function parseProductInput(body: unknown): ProductInput {
 
   const name = String(b.name ?? "").trim();
   const image = String(b.image ?? "").trim();
+  const images = Array.isArray(b.images)
+    ? b.images.map((u) => String(u).trim()).filter(Boolean)
+    : image
+      ? [image]
+      : [];
   const affiliateUrl = String(b.affiliateUrl ?? "").trim();
   const price = toNumber(b.price);
   const originalPriceRaw = b.originalPrice;
@@ -71,7 +101,8 @@ export function parseProductInput(body: unknown): ProductInput {
       : toNumber(originalPriceRaw);
 
   if (!name) throw new Error("Nama produk wajib diisi.");
-  if (!image) throw new Error("URL gambar wajib diisi.");
+  if (images.length === 0) throw new Error("Gambar wajib diupload (form dashboard: 3-4 gambar).");
+  if (images.length > 4) throw new Error("Gambar maksimal 4.");
   if (!affiliateUrl) throw new Error("Link affiliate wajib diisi.");
   if (!isDestination(b.destination)) {
     throw new Error("Destinasi harus Shopee, TikTok, Lynk.id, atau Clicky.");
@@ -86,7 +117,8 @@ export function parseProductInput(body: unknown): ProductInput {
     price,
     originalPrice,
     category: String(b.category ?? "").trim(),
-    image,
+    image: images[0],
+    images,
     badge: b.badge ? String(b.badge).trim() : undefined,
     destination: b.destination,
     affiliateUrl,
@@ -122,7 +154,10 @@ function inputToParams(input: ProductInput): Record<string, string> {
     price: String(input.price),
     originalPrice: input.originalPrice == null ? "" : String(input.originalPrice),
     category: input.category,
-    image: input.image,
+    // Script baru membaca kolom images; script lama (v2) hanya menyimpan
+    // kolom image — kirim gabungan baris-baru agar multi-gambar tidak hilang.
+    image: input.images.join("\n"),
+    images: JSON.stringify(input.images),
     badge: input.badge ?? "",
     destination: input.destination,
     affiliateUrl: input.affiliateUrl,

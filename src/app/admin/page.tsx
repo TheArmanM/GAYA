@@ -21,9 +21,12 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   Users,
+  X,
 } from "lucide-react";
-import { auth } from "@/lib/firebase";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { auth, storage } from "@/lib/firebase";
 import {
   categories,
   DESTINATIONS,
@@ -41,21 +44,20 @@ type VisitorsSummary = {
 type ProductForm = {
   name: string;
   price: string;
-  originalPrice: string;
   category: string;
-  image: string;
-  badge: string;
   destination: Destination;
   affiliateUrl: string;
+};
+
+type SelectedFile = {
+  file: File;
+  previewUrl: string;
 };
 
 const emptyForm: ProductForm = {
   name: "",
   price: "",
-  originalPrice: "",
   category: categories[0]?.slug ?? "",
-  image: "",
-  badge: "",
   destination: "shopee",
   affiliateUrl: "",
 };
@@ -106,6 +108,70 @@ async function fetchDashboardData(adminFetch: AdminFetch) {
   return { products, visitors, productsError };
 }
 
+function VisitorLineChart({ days }: { days: { date: string; count: number }[] }) {
+  const width = 640;
+  const height = 240;
+  const padL = 36;
+  const padR = 16;
+  const padT = 20;
+  const padB = 38;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+  const max = Math.max(1, ...days.map((d) => d.count));
+  const ticks = Array.from(new Set([0, Math.ceil(max / 2), max]));
+
+  const x = (i: number) => padL + (days.length <= 1 ? chartW / 2 : (i / (days.length - 1)) * chartW);
+  const y = (count: number) => padT + chartH - (count / max) * chartH;
+  const points = days.map((d, i) => `${x(i)},${y(d.count)}`).join(" ");
+  const axisY = padT + chartH;
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label="Grafik tren pengunjung 7 hari">
+      {ticks.map((tick) => (
+        <g key={tick}>
+          <line x1={padL} x2={width - padR} y1={y(tick)} y2={y(tick)} stroke="#f0e8e2" strokeWidth="1" />
+          <text x={padL - 8} y={y(tick)} textAnchor="end" dominantBaseline="central" fontSize="11" fill="#9ca3af">
+            {tick}
+          </text>
+        </g>
+      ))}
+      {days.length > 1 && (
+        <polygon
+          points={`${points} ${x(days.length - 1)},${axisY} ${x(0)},${axisY}`}
+          fill="#e6504b"
+          opacity="0.10"
+        />
+      )}
+      {days.length > 1 && (
+        <polyline
+          points={points}
+          fill="none"
+          stroke="#e6504b"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      )}
+      {days.map((day, i) => (
+        <g key={day.date}>
+          <circle cx={x(i)} cy={y(day.count)} r="4.5" fill="#ffffff" stroke="#e6504b" strokeWidth="2.5" />
+          <text x={x(i)} y={y(day.count) - 10} textAnchor="middle" fontSize="12" fontWeight="700" fill="#c81e1e">
+            {day.count}
+          </text>
+          <text x={x(i)} y={height - 14} textAnchor="middle" fontSize="11" fill="#6b7280">
+            {new Date(`${day.date}T00:00:00`).toLocaleDateString("id-ID", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            })}
+          </text>
+        </g>
+      ))}
+      <line x1={padL} x2={width - padR} y1={axisY} y2={axisY} stroke="#e8cfc7" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -123,7 +189,10 @@ export default function AdminDashboardPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -204,11 +273,24 @@ export default function AdminDashboardPage() {
     });
   }, [products, search, destinationFilter]);
 
-  const maxDayCount = visitors?.days.reduce((max, d) => Math.max(max, d.count), 0) ?? 0;
+  function clearSelectedFiles() {
+    setSelectedFiles((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      return [];
+    });
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditingId(null);
+    setEditingProduct(null);
+    setForm(emptyForm);
+    setExistingImages([]);
+    clearSelectedFiles();
+  }
 
   function openCreateForm() {
-    setEditingId(null);
-    setForm(emptyForm);
+    closeForm();
     setFormOpen(true);
     setSuccess("");
     setError("");
@@ -216,34 +298,91 @@ export default function AdminDashboardPage() {
 
   function openEditForm(product: Product) {
     setEditingId(product.id);
+    setEditingProduct(product);
     setForm({
       name: product.name,
       price: String(product.price),
-      originalPrice: product.originalPrice ? String(product.originalPrice) : "",
       category: product.category,
-      image: product.image,
-      badge: product.badge ?? "",
       destination: product.destination,
       affiliateUrl: product.affiliateUrl,
     });
+    setExistingImages(product.images?.length ? product.images : product.image ? [product.image] : []);
+    clearSelectedFiles();
     setFormOpen(true);
     setSuccess("");
     setError("");
   }
 
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!picked.length) return;
+    const remaining = 4 - existingImages.length - selectedFiles.length;
+    if (picked.length > remaining) {
+      setError(`Gambar maksimal 4. Saat ini sudah ada ${existingImages.length + selectedFiles.length} gambar.`);
+      return;
+    }
+    setError("");
+    setSelectedFiles((prev) => [
+      ...prev,
+      ...picked.map((file) => ({ file, previewUrl: URL.createObjectURL(file) })),
+    ]);
+  }
+
+  function removeSelectedFile(index: number) {
+    setSelectedFiles((prev) => {
+      const removed = prev[index];
+      if (removed) URL.revokeObjectURL(removed.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+  }
+
+  async function uploadSelectedFiles(): Promise<string[]> {
+    if (!selectedFiles.length) return [];
+    if (!storage) {
+      throw new Error("Firebase Storage belum dikonfigurasi (periksa env NEXT_PUBLIC_FIREBASE_*).");
+    }
+    const storageInstance = storage;
+    return Promise.all(
+      selectedFiles.map(async ({ file }) => {
+        const safeName = file.name.replace(/[^\w.-]+/g, "-");
+        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+        const snapshot = await uploadBytes(ref(storageInstance, path), file, {
+          contentType: file.type || undefined,
+        });
+        return getDownloadURL(snapshot.ref);
+      }),
+    );
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaving(true);
     setError("");
     setSuccess("");
+
+    const totalImages = existingImages.length + selectedFiles.length;
+    if (!editingId && (selectedFiles.length < 3 || selectedFiles.length > 4)) {
+      setError("Upload gambar minimal 3 dan maksimal 4 gambar.");
+      return;
+    }
+    if (editingId && (totalImages < 1 || totalImages > 4)) {
+      setError("Total gambar harus 1-4. Upload atau pertahankan minimal 1 gambar.");
+      return;
+    }
+
+    setSaving(true);
     try {
+      const uploadedUrls = await uploadSelectedFiles();
+      const finalImages = [...existingImages, ...uploadedUrls];
       const payload = {
         name: form.name.trim(),
         price: Number(form.price),
-        originalPrice: form.originalPrice === "" ? undefined : Number(form.originalPrice),
+        // Field di luar form (harga coret/badge produk lama) dipertahankan saat edit.
+        originalPrice: editingProduct?.originalPrice,
         category: form.category,
-        image: form.image.trim(),
-        badge: form.badge.trim() || undefined,
+        image: finalImages[0],
+        images: finalImages,
+        badge: editingProduct?.badge,
         destination: form.destination,
         affiliateUrl: form.affiliateUrl.trim(),
       };
@@ -260,12 +399,15 @@ export default function AdminDashboardPage() {
         });
         setSuccess("Produk baru berhasil disimpan ke Google Sheet.");
       }
-      setFormOpen(false);
-      setEditingId(null);
-      setForm(emptyForm);
+      closeForm();
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan produk.");
+      const message = err instanceof Error ? err.message : "Gagal menyimpan produk.";
+      setError(
+        message.includes("Firebase Storage")
+          ? "Upload gambar gagal. Pastikan Firebase Storage sudah diaktifkan di Firebase Console dan storage.rules sudah ter-publish."
+          : message,
+      );
     } finally {
       setSaving(false);
     }
@@ -379,25 +521,8 @@ export default function AdminDashboardPage() {
         {visitors && (
           <div className="bg-white border border-[#eee2db] rounded-2xl p-6 mt-4">
             <h2 className="font-semibold">Tren pengunjung 7 hari</h2>
-            <div className="mt-4 space-y-2">
-              {visitors.days.map((day) => (
-                <div key={day.date} className="flex items-center gap-3 text-sm">
-                  <span className="w-36 shrink-0 text-gray-500">
-                    {new Date(`${day.date}T00:00:00`).toLocaleDateString("id-ID", {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </span>
-                  <div className="flex-1 bg-[#f8eee9] rounded-full h-2.5 overflow-hidden">
-                    <div
-                      className="bg-[#e6504b] h-full rounded-full"
-                      style={{ width: `${maxDayCount ? (day.count / maxDayCount) * 100 : 0}%` }}
-                    />
-                  </div>
-                  <span className="w-10 shrink-0 text-right font-semibold">{day.count}</span>
-                </div>
-              ))}
+            <div className="mt-4">
+              <VisitorLineChart days={visitors.days} />
             </div>
           </div>
         )}
@@ -414,15 +539,18 @@ export default function AdminDashboardPage() {
         )}
 
         {formOpen && (
-          <form onSubmit={handleSubmit} className="bg-white border border-[#eee2db] rounded-2xl p-6 mt-4">
+          <div className="fixed inset-0 z-50 bg-black/40 overflow-y-auto px-4 py-8">
+            <div className="min-h-full flex items-start justify-center">
+          <form onSubmit={handleSubmit} className="bg-white border border-[#eee2db] rounded-3xl p-6 w-full max-w-2xl shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
               <button
                 type="button"
-                onClick={() => setFormOpen(false)}
-                className="text-sm font-semibold text-gray-500 hover:text-gray-800"
+                onClick={closeForm}
+                aria-label="Tutup form"
+                className="text-gray-500 hover:text-gray-800"
               >
-                Tutup
+                <X size={20} />
               </button>
             </div>
 
@@ -434,10 +562,6 @@ export default function AdminDashboardPage() {
               <div>
                 <label htmlFor="p-price" className={labelClass}>Harga (Rp)</label>
                 <input id="p-price" required type="number" min="0" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={inputClass} placeholder="49000" />
-              </div>
-              <div>
-                <label htmlFor="p-original-price" className={labelClass}>Harga coret (opsional)</label>
-                <input id="p-original-price" type="number" min="0" step="1" value={form.originalPrice} onChange={(e) => setForm({ ...form, originalPrice: e.target.value })} className={inputClass} placeholder="75000" />
               </div>
               <div>
                 <label htmlFor="p-category" className={labelClass}>Kategori</label>
@@ -456,18 +580,67 @@ export default function AdminDashboardPage() {
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="p-image" className={labelClass}>URL gambar</label>
-                <input id="p-image" required type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} className={inputClass} placeholder="https://..." />
-                {form.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.image} alt="Pratinjau produk" className="mt-3 w-28 h-28 object-cover rounded-xl border border-[#eee2db] bg-[#f8eee9]" />
+                <span className={labelClass}>
+                  Upload gambar {editingId ? "(total 1-4 gambar)" : "(minimal 3, maksimal 4 gambar)"}
+                </span>
+                <label
+                  htmlFor="p-images"
+                  className="flex items-center justify-center gap-2 border-2 border-dashed border-[#e8cfc7] hover:border-[#df625e] bg-[#fffaf5] rounded-xl py-6 px-4 text-sm font-semibold text-gray-600 cursor-pointer transition"
+                >
+                  <Upload size={18} className="text-[#d65a55]" />
+                  {selectedFiles.length
+                    ? `${selectedFiles.length} gambar baru dipilih`
+                    : "Klik untuk memilih gambar dari perangkat"}
+                </label>
+                <input
+                  id="p-images"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+                <p className="text-xs text-gray-400 mt-2">
+                  {editingId
+                    ? `Gambar tersimpan: ${existingImages.length} · baru dipilih: ${selectedFiles.length} · total maksimal 4`
+                    : `Sudah dipilih: ${selectedFiles.length}/4 — minimal 3 gambar`}
+                </p>
+                {(existingImages.length > 0 || selectedFiles.length > 0) && (
+                  <div className="flex flex-wrap gap-3 mt-3">
+                    {existingImages.map((url, index) => (
+                      <div key={`existing-${url}-${index}`} className="relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={`Gambar produk tersimpan ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-[#eee2db] bg-[#f8eee9]" />
+                        <button
+                          type="button"
+                          aria-label={`Hapus gambar tersimpan ${index + 1}`}
+                          onClick={() => setExistingImages((prev) => prev.filter((_, i) => i !== index))}
+                          className="absolute -top-2 -right-2 bg-white border border-[#eee2db] rounded-full p-1 text-gray-500 hover:text-red-600 shadow-sm"
+                        >
+                          <X size={13} />
+                        </button>
+                        <span className="block text-center text-[11px] text-gray-400 mt-1">tersimpan</span>
+                      </div>
+                    ))}
+                    {selectedFiles.map((item, index) => (
+                      <div key={`selected-${item.file.name}-${index}`} className="relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.previewUrl} alt={`Pratinjau gambar baru ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-[#eee2db] bg-[#f8eee9]" />
+                        <button
+                          type="button"
+                          aria-label={`Hapus gambar baru ${index + 1}`}
+                          onClick={() => removeSelectedFile(index)}
+                          className="absolute -top-2 -right-2 bg-white border border-[#eee2db] rounded-full p-1 text-gray-500 hover:text-red-600 shadow-sm"
+                        >
+                          <X size={13} />
+                        </button>
+                        <span className="block text-center text-[11px] text-gray-400 mt-1">baru</span>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-              <div>
-                <label htmlFor="p-badge" className={labelClass}>Badge (opsional)</label>
-                <input id="p-badge" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} className={inputClass} placeholder="New / Hot / Sale" />
-              </div>
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="p-affiliate-url" className={labelClass}>Link affiliate</label>
                 <input id="p-affiliate-url" required type="url" value={form.affiliateUrl} onChange={(e) => setForm({ ...form, affiliateUrl: e.target.value })} className={inputClass} placeholder="https://..." />
               </div>
@@ -475,13 +648,21 @@ export default function AdminDashboardPage() {
 
             <div className="flex gap-2 mt-6">
               <button type="submit" disabled={saving} className="bg-[#e6504b] hover:bg-[#c83e3a] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
-                {saving ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Tambah ke Google Sheet"}
+                {saving
+                  ? selectedFiles.length
+                    ? "Mengupload gambar & menyimpan..."
+                    : "Menyimpan..."
+                  : editingId
+                    ? "Simpan Perubahan"
+                    : "Tambah ke Google Sheet"}
               </button>
-              <button type="button" onClick={() => setFormOpen(false)} className="bg-white border border-[#eee2db] text-sm font-semibold px-5 py-2.5 rounded-xl">
+              <button type="button" onClick={closeForm} className="bg-white border border-[#eee2db] text-sm font-semibold px-5 py-2.5 rounded-xl">
                 Batal
               </button>
             </div>
           </form>
+            </div>
+          </div>
         )}
 
         <div className="bg-white border border-[#eee2db] rounded-2xl mt-4 overflow-hidden">
@@ -526,7 +707,7 @@ export default function AdminDashboardPage() {
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-[#f8eee9] border border-[#eee2db]" />
+                          <img src={product.images?.[0] ?? product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-[#f8eee9] border border-[#eee2db]" />
                           <div>
                             <p className="font-semibold text-[#292522]">{product.name}</p>
                             {product.badge && <span className="text-[11px] font-bold text-white bg-[#e65b55] rounded-full px-2 py-0.5">{product.badge}</span>}

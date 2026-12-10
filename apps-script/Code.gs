@@ -27,6 +27,7 @@ var PRODUCTS_HEADERS = [
   'badge',
   'destination',
   'affiliateUrl',
+  'images',
 ];
 var VISITORS_HEADERS = ['tanggal', 'visitorId', 'path'];
 var DESTINATIONS = ['shopee', 'tiktok', 'lynk.id', 'clicky'];
@@ -144,6 +145,27 @@ function _cellToDateString_(value) {
   return String(value || '').trim();
 }
 
+function _parseImages_(value, fallbackImage) {
+  var images = [];
+  if (value != null && String(value).trim() !== '') {
+    try {
+      var parsed = JSON.parse(String(value));
+      if (Array.isArray(parsed)) {
+        images = parsed.map(function (u) { return String(u).trim(); })
+          .filter(function (u) { return u !== ''; });
+      }
+    } catch (e) {
+      images = [];
+    }
+  }
+  if (images.length === 0 && fallbackImage) {
+    images = String(fallbackImage).split(/[\n|]+/)
+      .map(function (u) { return u.trim(); })
+      .filter(function (u) { return u !== ''; });
+  }
+  return images;
+}
+
 function _validateProductParams_(params) {
   var name = String(params.name || '').trim();
   var image = String(params.image || '').trim();
@@ -151,8 +173,10 @@ function _validateProductParams_(params) {
   var destination = String(params.destination || '').trim();
   var price = parseFloat(params.price);
 
+  var images = _parseImages_(params.images, image);
   if (!name) throw new Error('Nama produk wajib diisi.');
-  if (!image) throw new Error('URL gambar wajib diisi.');
+  if (images.length === 0) throw new Error('Gambar wajib diupload (form dashboard: 3-4 gambar).');
+  if (images.length > 4) throw new Error('Gambar maksimal 4.');
   if (!affiliateUrl) throw new Error('Link affiliate wajib diisi.');
   if (DESTINATIONS.indexOf(destination) === -1) {
     throw new Error('Destinasi harus salah satu: ' + DESTINATIONS.join(', '));
@@ -171,7 +195,8 @@ function _validateProductParams_(params) {
     price: price,
     originalPrice: originalPrice,
     category: String(params.category || '').trim(),
-    image: image,
+    image: images[0],
+    images: images,
     badge: String(params.badge || '').trim(),
     destination: destination,
     affiliateUrl: affiliateUrl,
@@ -193,7 +218,8 @@ function _listProducts_() {
           ? null
           : Number(row.originalPrice) || 0,
         category: String(row.category || ''),
-        image: String(row.image || ''),
+        image: String(row.image || _parseImages_(row.images, '')[0] || ''),
+        images: _parseImages_(row.images, row.image),
         badge: row.badge ? String(row.badge) : null,
         destination: String(row.destination || ''),
         affiliateUrl: String(row.affiliateUrl || ''),
@@ -210,7 +236,9 @@ function _createProduct_(params) {
   if (_findRow_(sheet, id) !== -1) throw new Error('ID produk sudah ada: ' + id);
 
   var row = PRODUCTS_HEADERS.map(function (h) {
-    return h === 'id' ? id : data[h] === undefined ? '' : data[h];
+    if (h === 'id') return id;
+    if (h === 'images') return JSON.stringify(data.images || []);
+    return data[h] === undefined ? '' : data[h];
   });
   sheet.appendRow(row);
   return { ok: true, product: Object.assign({ id: id }, data) };
@@ -225,7 +253,9 @@ function _updateProduct_(params) {
 
   var data = _validateProductParams_(params);
   var row = PRODUCTS_HEADERS.map(function (h) {
-    return h === 'id' ? id : data[h] === undefined ? '' : data[h];
+    if (h === 'id') return id;
+    if (h === 'images') return JSON.stringify(data.images || []);
+    return data[h] === undefined ? '' : data[h];
   });
   sheet.getRange(rowNum, 1, 1, PRODUCTS_HEADERS.length).setValues([row]);
   return { ok: true, product: Object.assign({ id: id }, data) };
