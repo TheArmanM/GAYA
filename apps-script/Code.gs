@@ -126,7 +126,7 @@ function _uploadImage_(body) {
   var name = String(body.name || 'image.jpg').replace(/[^\w.\-]+/g, '-');
   var blob = Utilities.newBlob(bytes, mimeType, name);
   var file = _getUploadFolder_().createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEWER);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return {
     ok: true,
     fileId: file.getId(),
