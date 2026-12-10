@@ -3,7 +3,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function PromoBanner() {
   return (
-    <section id="gaya-kita" className="max-w-7xl mx-auto px-5 lg:px-8 py-8">
+    <section id="gaya-kita" className="max-w-7xl mx-auto px-5 lg:px-8 py-6 sm:py-8">
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6E3447] to-[#3E1B28] min-h-[230px] flex items-center">
 
         <div className="absolute right-0 top-0 w-1/2 h-full opacity-30">

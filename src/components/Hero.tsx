@@ -4,11 +4,11 @@ import { ArrowRight, Sparkles, Star } from "lucide-react";
 export default function Hero() {
   return (
     <section id="home" className="overflow-hidden">
-      <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-8 pb-12">
+      <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-6 pb-8 sm:pt-8">
         <div className="grid lg:grid-cols-2 items-center gap-8">
 
-          <div className="relative z-10 py-8 lg:py-12">
-            <div className="inline-flex items-center gap-2 bg-[#E8C4C4]/70 text-[#6E3447] px-4 py-2 rounded-full text-xs font-semibold mb-7">
+          <div className="relative z-10 py-6 lg:py-8">
+            <div className="inline-flex items-center gap-2 bg-[#E8C4C4]/70 text-[#6E3447] px-4 py-2 rounded-full text-xs font-semibold mb-5">
               <Sparkles size={14} />
               NEW COLLECTION
             </div>
@@ -25,7 +25,7 @@ export default function Hero() {
               Tampil percaya diri, stylish, dan nyaman setiap hari.
             </p>
 
-            <div className="flex flex-wrap gap-3 mt-8">
+            <div className="flex flex-wrap gap-3 mt-6">
               <Link
                 href="#products"
                 className="inline-flex items-center gap-3 bg-[#6E3447] hover:bg-[#3E1B28] text-white px-7 py-4 rounded-xl font-semibold text-sm transition"
@@ -42,7 +42,7 @@ export default function Hero() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-3 mt-9">
+            <div className="flex items-center gap-3 mt-6">
               <div className="flex -space-x-3">
                 {[
                   "photo-1534528741775-53994a69daeb",

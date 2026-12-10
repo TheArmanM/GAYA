@@ -28,9 +28,9 @@ export default function ProductSection({ initialProducts }: Props) {
   }, [search, activeCategory, initialProducts]);
 
   return (
-    <section id="products" className="max-w-7xl mx-auto px-5 lg:px-8 py-12">
+    <section id="products" className="max-w-7xl mx-auto px-5 lg:px-8 py-8 sm:py-10">
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
         <div>
           <p className="text-xs text-[#6E3447] font-semibold tracking-widest uppercase">
             Our Collection
@@ -61,7 +61,7 @@ export default function ProductSection({ initialProducts }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-5">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-4">
         <SlidersHorizontal size={18} className="text-[#8A5A68] shrink-0 mr-1" />
 
         <button
@@ -90,7 +90,7 @@ export default function ProductSection({ initialProducts }: Props) {
         ))}
       </div>
 
-      <div className="flex justify-between items-center mb-5">
+      <div className="flex justify-between items-center mb-4">
         <p className="text-xs text-[#8A5A68]">
           Menampilkan {filteredProducts.length} produk
         </p>
@@ -101,7 +101,7 @@ export default function ProductSection({ initialProducts }: Props) {
       </div>
 
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -26,7 +26,7 @@ export default function ProductCard({ product }: Props) {
         className="relative block w-full cursor-pointer overflow-hidden bg-[#F6EEE8] text-left"
       >
         {product.badge && (
-          <span className="absolute top-3 left-3 z-10 bg-[#6E3447] text-white text-[10px] font-bold px-3 py-1 rounded-full">
+          <span className="absolute left-2 top-2 z-10 rounded-full bg-[#6E3447] px-2.5 py-0.5 text-[10px] font-bold text-white">
             {product.badge}
           </span>
         )}
@@ -43,14 +43,14 @@ export default function ProductCard({ product }: Props) {
       </button>
 
       {images.length > 1 && (
-        <div className="flex gap-2 px-3 pt-3">
+        <div className="flex gap-1.5 px-2.5 pt-2.5">
           {images.map((url, index) => (
             <button
               key={`${url}-${index}`}
               type="button"
               onClick={() => setActiveIndex(index)}
               aria-label={`Lihat gambar ${index + 1} ${product.name}`}
-              className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition ${
+              className={`w-10 h-10 rounded-lg overflow-hidden border-2 transition ${
                 index === activeIndex ? "border-[#6E3447]" : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
@@ -61,17 +61,17 @@ export default function ProductCard({ product }: Props) {
         </div>
       )}
 
-      <div className="p-3 sm:p-4">
+      <div className="p-2.5 sm:p-3">
         <h3
           onClick={() => setModalOpen(true)}
           title="Lihat detail produk"
-          className="cursor-pointer font-semibold text-sm text-[#3E1B28] line-clamp-1 transition hover:text-[#6E3447]"
+          className="cursor-pointer text-[13px] font-semibold leading-snug text-[#3E1B28] line-clamp-1 transition hover:text-[#6E3447]"
         >
           {product.name}
         </h3>
 
-        <div className="flex items-center gap-2 mt-2 flex-wrap">
-          <p className="text-[#6E3447] font-bold text-sm">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <p className="text-[13px] font-bold text-[#6E3447]">
             Rp{product.price.toLocaleString("id-ID")}
           </p>
 
@@ -86,7 +86,7 @@ export default function ProductCard({ product }: Props) {
           href={product.affiliateUrl}
           target="_blank"
           rel="sponsored noopener noreferrer"
-          className="mt-4 flex items-center justify-center gap-2 w-full bg-[#6E3447] hover:bg-[#3E1B28] text-white text-xs sm:text-sm font-semibold py-3 rounded-xl transition"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#6E3447] py-2.5 text-xs font-semibold text-white transition hover:bg-[#3E1B28]"
         >
           <ExternalLink size={15} />
           Beli Sekarang

@@ -13,7 +13,7 @@ export default function Categories({ products }: Props) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section id="categories" className="max-w-7xl mx-auto px-5 lg:px-8 py-10 sm:py-12">
+    <section id="categories" className="max-w-7xl mx-auto px-5 lg:px-8 py-8 sm:py-10">
       <div className="flex justify-between items-center mb-5">
         <div>
           <p className="text-xs text-[#6E3447] font-semibold tracking-widest uppercase">

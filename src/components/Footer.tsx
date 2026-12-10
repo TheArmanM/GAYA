@@ -51,8 +51,8 @@ export default async function Footer() {
   const currentYear = await getCurrentYear();
 
   return (
-    <footer id="contact" className="bg-[#E8C4C4]/35 mt-12">
-      <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-14 pb-8">
+    <footer id="contact" className="bg-[#E8C4C4]/35 mt-8">
+      <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-10 pb-8">
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 
@@ -112,7 +112,7 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-[#E8C4C4]/70 mt-12 pt-7 flex flex-col sm:flex-row justify-between gap-4 text-xs text-[#8A5A68]">
+        <div className="border-t border-[#E8C4C4]/70 mt-8 pt-6 flex flex-col sm:flex-row justify-between gap-4 text-xs text-[#8A5A68]">
           <p>© {currentYear} GAYA. All rights reserved.</p>
 
           <p className="flex items-center gap-1">
