@@ -1,4 +1,7 @@
-// Kurasi padu-padan GAYA KITA (Special Collection).
+// Kurasi padu-padan statis GAYA KITA (Special Collection) — FALLBACK.
+// Halaman Style Your Outfit kini membaca bundel aktif dari Google Sheet
+// (dikelola lewat dashboard admin, tab Bundles); data di file ini hanya
+// dipakai bila belum ada bundel aktif di Sheet.
 // Setiap item merujuk produk di Google Sheet lewat id-nya (diambil dari
 // getSiteProducts). Slot dengan productId null adalah placeholder —
 // produknya belum ada di katalog, tampil sebagai kartu "menyusul".

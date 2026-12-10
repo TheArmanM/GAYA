@@ -3,16 +3,18 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getSiteProducts } from "@/lib/server/sheet";
-import { looks, type Look, type LookItem } from "@/data/looks";
-import type { Product } from "@/data/products";
+import {
+  getSiteBundles,
+  type ResolvedBundle,
+  type ResolvedBundleItem,
+} from "@/lib/server/sheet";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   title: "GAYA Kita — Style Your Outfit",
   description:
-    "Special Collection GAYA Kita: padu padan kerudung, pakaian, sampai sepatu yang sudah kami style jadi satu gaya utuh. Harga mengikuti marketplace masing-masing.",
+    "Special Collection GAYA Kita: padu padan kerudung, pakaian, sampai sepatu yang sudah kami style jadi satu gaya utuh. Berganti setiap season mengikuti kurasi terbaru kami.",
   openGraph: {
     title: "GAYA Kita — Style Your Outfit | GAYA",
     description:
@@ -22,20 +24,20 @@ export const metadata: Metadata = {
   },
 };
 
-function resolveItem(
-  item: LookItem,
-  byId: Map<string, Product>,
-): { product: Product | null } {
-  return { product: item.productId ? (byId.get(item.productId) ?? null) : null };
+function GoldSparkle({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
+      <path
+        d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
 }
 
-function LookItemCard({
-  item,
-  product,
-}: {
-  item: LookItem;
-  product: Product | null;
-}) {
+function BundleItemCard({ item }: { item: ResolvedBundleItem }) {
+  const { product } = item;
+
   if (!product) {
     return (
       <article className="rounded-xl border border-dashed border-gaya-blush bg-gaya-cream-light p-4">
@@ -94,60 +96,58 @@ function LookItemCard({
   );
 }
 
-function LookSection({
-  look,
+function BundleSection({
+  bundle,
   index,
-  byId,
 }: {
-  look: Look;
+  bundle: ResolvedBundle;
   index: number;
-  byId: Map<string, Product>;
 }) {
-  const resolved = look.items.map((item) => ({
-    item,
-    product: resolveItem(item, byId).product,
-  }));
-  const firstProduct = resolved.find((r) => r.product)?.product ?? null;
-  const coverSrc = look.cover ?? firstProduct?.image ?? "";
+  const firstProduct = bundle.items.find((i) => i.product)?.product ?? null;
+  const coverSrc = bundle.cover || firstProduct?.image || "";
   const flip = index % 2 === 1;
 
   return (
-    <section aria-labelledby={`look-${look.slug}`} className="py-10 sm:py-14">
+    <section aria-labelledby={`look-${bundle.id}`} className="py-10 sm:py-12">
       <div className="grid items-center gap-8 md:grid-cols-2">
         <div className={flip ? "md:order-2" : undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={coverSrc}
-            alt={look.coverAlt}
-            width={1000}
-            height={750}
-            className="aspect-[4/3] w-full rounded-xl border border-gaya-blush object-cover"
-          />
+          {coverSrc && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={coverSrc}
+              alt={bundle.coverAlt}
+              width={1000}
+              height={750}
+              className="aspect-[4/3] w-full rounded-xl border border-gaya-blush object-cover"
+            />
+          )}
         </div>
 
         <div className={flip ? "md:order-1" : undefined}>
           <p className="text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
             Look {String(index + 1).padStart(2, "0")}
           </p>
-          <h2
-            id={`look-${look.slug}`}
+          <h3
+            id={`look-${bundle.id}`}
             className="mt-3 font-cormorant text-3xl font-semibold leading-tight text-gaya-wine sm:text-4xl"
           >
-            {look.title}
-          </h2>
-          <p className="mt-4 text-[16px] leading-relaxed">{look.description}</p>
+            {bundle.name}
+          </h3>
+          {bundle.description && (
+            <p className="mt-4 text-[16px] leading-relaxed">{bundle.description}</p>
+          )}
           <p className="mt-5 text-sm text-gaya-text">
             <span className="font-medium uppercase tracking-[0.2em] text-gaya-wine">
               Isi look ini:
             </span>{" "}
-            {look.items.map((i) => i.role).join(" · ")}
+            {bundle.items.map((i) => i.role).join(" · ")}
           </p>
         </div>
       </div>
 
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {resolved.map(({ item, product }, i) => (
-          <LookItemCard key={`${item.role}-${i}`} item={item} product={product} />
+        {bundle.items.map((item, i) => (
+          <BundleItemCard key={`${item.role}-${item.product?.id ?? i}`} item={item} />
         ))}
       </div>
     </section>
@@ -155,21 +155,29 @@ function LookSection({
 }
 
 export default async function StyleYourOutfitPage() {
-  const products = await getSiteProducts();
-  const byId = new Map(products.map((p) => [p.id, p]));
+  const bundles = await getSiteBundles();
+
+  const groups = new Map<string, ResolvedBundle[]>();
+  for (const bundle of bundles) {
+    const list = groups.get(bundle.season) ?? [];
+    list.push(bundle);
+    groups.set(bundle.season, list);
+  }
+
+  let lookCounter = 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "GAYA Kita — Special Collection",
     description:
-      "Padu padan produk pilihan GAYA: dari kerudung, pakaian, sampai sepatu.",
-    itemListElement: looks.map((look, i) => ({
+      "Padu padan produk pilihan GAYA per season: dari kerudung, pakaian, sampai sepatu.",
+    itemListElement: bundles.map((bundle, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: look.title,
-      description: look.description,
-      url: `${SITE_URL}/style-your-outfit#look-${look.slug}`,
+      name: `${bundle.season} — ${bundle.name}`,
+      description: bundle.description,
+      url: `${SITE_URL}/style-your-outfit#look-${bundle.id}`,
     })),
   };
 
@@ -187,12 +195,7 @@ export default async function StyleYourOutfitPage() {
           </h1>
           <div className="mt-5 flex items-center gap-3 text-gaya-gold" aria-hidden="true">
             <span className="h-px w-10 bg-gaya-gold" />
-            <svg viewBox="0 0 24 24" className="h-4 w-4" focusable="false">
-              <path
-                d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
-                fill="currentColor"
-              />
-            </svg>
+            <GoldSparkle />
             <span className="h-px w-10 bg-gaya-gold" />
           </div>
           <p className="mt-5 text-[17px] leading-relaxed">
@@ -201,15 +204,31 @@ export default async function StyleYourOutfitPage() {
             di sini adalah <em>gayanya</em>: beberapa produk yang sudah
             kami padukan jadi satu tampilan utuh, dari kerudung sampai
             sepatu. Klik produknya untuk melihat detail dan harga terbaru
-            di marketplace.
+            di marketplace. Koleksi ini berganti setiap season mengikuti
+            kurasi terbaru kami.
           </p>
         </header>
 
-        <div className="divide-y divide-gaya-blush/60">
-          {looks.map((look, i) => (
-            <LookSection key={look.slug} look={look} index={i} byId={byId} />
-          ))}
-        </div>
+        {Array.from(groups.entries()).map(([season, seasonBundles]) => (
+          <section key={season} aria-label={`Musim ${season}`}>
+            <div className="flex items-center gap-4 pt-6">
+              <h2 className="shrink-0 font-cormorant text-3xl font-semibold text-gaya-wine">
+                {season}
+              </h2>
+              <span className="h-px flex-1 bg-gaya-blush" aria-hidden="true" />
+              <span className="text-gaya-gold" aria-hidden="true">
+                <GoldSparkle />
+              </span>
+            </div>
+
+            <div className="divide-y divide-gaya-blush/60">
+              {seasonBundles.map((bundle) => {
+                const index = lookCounter++;
+                return <BundleSection key={bundle.id} bundle={bundle} index={index} />;
+              })}
+            </div>
+          </section>
+        ))}
 
         <div className="mt-14 rounded-xl border border-gaya-gold/50 bg-gaya-cream-light p-6 text-center sm:p-8">
           <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine sm:text-3xl">

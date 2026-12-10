@@ -13,7 +13,8 @@
  *    "Anyone". Salin URL /exec ke env GOOGLE_SHEET_WEBAPP_URL.
  *
  * Aksi GET (parameter query): products, visitors, create, update,
- * delete, track. Upload gambar memakai POST JSON (action "upload")
+ * delete, track, bundles, bundleCreate, bundleUpdate, bundleDelete.
+ * Upload gambar memakai POST JSON (action "upload")
  * yang menyimpan file ke Google Drive lewat DriveApp — folder
  * "GAYA Products" (Script Property DRIVE_FOLDER_ID opsional;
  * folder dibuat otomatis bila belum ada). Setiap request wajib
@@ -33,12 +34,24 @@ var PRODUCTS_HEADERS = [
   'images',
 ];
 var VISITORS_HEADERS = ['tanggal', 'visitorId', 'path'];
+var BUNDLE_HEADERS = [
+  'id',
+  'name',
+  'season',
+  'description',
+  'cover',
+  'active',
+  'sortOrder',
+  'items',
+  'createdAt',
+];
 var DESTINATIONS = ['shopee', 'tiktok', 'lynk.id', 'clicky'];
 
 /** Jalankan sekali dari editor Apps Script untuk membuat tab + header. */
 function setupSheets() {
   _ensureSheet_('Products', PRODUCTS_HEADERS);
   _ensureSheet_('Pengunjung', VISITORS_HEADERS);
+  _ensureSheet_('Bundles', BUNDLE_HEADERS);
   Logger.log('setupSheets selesai.');
 }
 
@@ -61,6 +74,14 @@ function doGet(e) {
         return _json_(_withLock_(function () { return _updateProduct_(params); }));
       case 'delete':
         return _json_(_withLock_(function () { return _deleteProduct_(params); }));
+      case 'bundles':
+        return _json_({ ok: true, bundles: _listBundles_() });
+      case 'bundleCreate':
+        return _json_(_withLock_(function () { return _createBundle_(params); }));
+      case 'bundleUpdate':
+        return _json_(_withLock_(function () { return _updateBundle_(params); }));
+      case 'bundleDelete':
+        return _json_(_withLock_(function () { return _deleteBundle_(params); }));
       case 'track':
         return _json_(_withLock_(function () { return _trackVisitor_(params); }));
       default:
@@ -331,6 +352,112 @@ function _deleteProduct_(params) {
   if (!id) throw new Error('ID produk wajib diisi untuk delete.');
   var rowNum = _findRow_(sheet, id);
   if (rowNum === -1) throw new Error('Produk tidak ditemukan: ' + id);
+  sheet.deleteRow(rowNum);
+  return { ok: true, deletedId: id };
+}
+
+// ---------------------------------------------------------------- bundles (GAYA Kita)
+
+function _parseBundleItems_(value) {
+  if (value == null || String(value).trim() === '') return [];
+  try {
+    var parsed = JSON.parse(String(value));
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map(function (v) { return String(v).trim(); })
+        .filter(function (v) { return v !== ''; });
+    }
+  } catch (e) {
+    // JSON tidak valid — abaikan, dianggap kosong.
+  }
+  return [];
+}
+
+function _validateBundleParams_(params) {
+  var name = String(params.name || '').trim();
+  var season = String(params.season || '').trim();
+  var items = _parseBundleItems_(params.items);
+  if (!name) throw new Error('Nama bundel wajib diisi.');
+  if (!season) throw new Error('Musim (season) wajib diisi, mis. Spring 2026.');
+  if (items.length === 0) throw new Error('Pilih minimal 1 produk untuk bundel.');
+  if (items.length > 20) throw new Error('Produk dalam satu bundel maksimal 20.');
+  var sortOrder = parseInt(params.sortOrder, 10);
+  return {
+    name: name,
+    season: season,
+    description: String(params.description || '').trim(),
+    cover: String(params.cover || '').trim(),
+    active: String(params.active || 'true') === 'true',
+    sortOrder: isNaN(sortOrder) ? 0 : sortOrder,
+    items: items,
+  };
+}
+
+function _bundleRowToObject_(row) {
+  return {
+    id: String(row.id),
+    name: String(row.name || ''),
+    season: String(row.season || ''),
+    description: String(row.description || ''),
+    cover: String(row.cover || ''),
+    active: String(row.active) === 'true' || row.active === true,
+    sortOrder: Number(row.sortOrder) || 0,
+    items: _parseBundleItems_(row.items),
+    createdAt: _cellToDateString_(row.createdAt),
+  };
+}
+
+function _bundleRowValues_(id, data, createdAt) {
+  return BUNDLE_HEADERS.map(function (h) {
+    if (h === 'id') return id;
+    if (h === 'active') return data.active ? 'true' : 'false';
+    if (h === 'items') return JSON.stringify(data.items || []);
+    if (h === 'createdAt') return createdAt || '';
+    return data[h] === undefined || data[h] === null ? '' : data[h];
+  });
+}
+
+function _listBundles_() {
+  var sheet = _ensureSheet_('Bundles', BUNDLE_HEADERS);
+  return _rowsAsObjects_(sheet, BUNDLE_HEADERS)
+    .filter(function (row) { return String(row.name || '').trim() !== ''; })
+    .map(_bundleRowToObject_);
+}
+
+function _createBundle_(params) {
+  var sheet = _ensureSheet_('Bundles', BUNDLE_HEADERS);
+  var data = _validateBundleParams_(params);
+  var id = String(params.id || '').trim() ||
+    'b_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  if (_findRow_(sheet, id) !== -1) throw new Error('ID bundel sudah ada: ' + id);
+  var createdAt = Utilities.formatDate(
+    new Date(),
+    Session.getScriptTimeZone(),
+    "yyyy-MM-dd'T'HH:mm:ss",
+  );
+  sheet.appendRow(_bundleRowValues_(id, data, createdAt));
+  return { ok: true, bundle: Object.assign({ id: id, createdAt: createdAt }, data) };
+}
+
+function _updateBundle_(params) {
+  var sheet = _ensureSheet_('Bundles', BUNDLE_HEADERS);
+  var id = String(params.id || '').trim();
+  if (!id) throw new Error('ID bundel wajib diisi untuk update.');
+  var rowNum = _findRow_(sheet, id);
+  if (rowNum === -1) throw new Error('Bundel tidak ditemukan: ' + id);
+  var data = _validateBundleParams_(params);
+  var existing = _rowsAsObjects_(sheet, BUNDLE_HEADERS)[rowNum - 2] || {};
+  sheet.getRange(rowNum, 1, 1, BUNDLE_HEADERS.length)
+    .setValues([_bundleRowValues_(id, data, existing.createdAt)]);
+  return { ok: true, bundle: Object.assign({ id: id }, data) };
+}
+
+function _deleteBundle_(params) {
+  var sheet = _ensureSheet_('Bundles', BUNDLE_HEADERS);
+  var id = String(params.id || '').trim();
+  if (!id) throw new Error('ID bundel wajib diisi untuk delete.');
+  var rowNum = _findRow_(sheet, id);
+  if (rowNum === -1) throw new Error('Bundel tidak ditemukan: ' + id);
   sheet.deleteRow(rowNum);
   return { ok: true, deletedId: id };
 }

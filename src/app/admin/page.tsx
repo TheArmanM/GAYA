@@ -34,6 +34,26 @@ import {
   type Product,
 } from "@/data/products";
 
+type Bundle = {
+  id: string;
+  name: string;
+  season: string;
+  description: string;
+  cover: string;
+  active: boolean;
+  sortOrder: number;
+  items: string[];
+  createdAt: string;
+};
+
+type BundleForm = {
+  name: string;
+  season: string;
+  description: string;
+  sortOrder: string;
+  active: boolean;
+};
+
 type VisitorsSummary = {
   today: number;
   totalLast7Days: number;
@@ -59,6 +79,14 @@ const emptyForm: ProductForm = {
   category: categories[0]?.slug ?? "",
   destination: "shopee",
   affiliateUrl: "",
+};
+
+const emptyBundleForm: BundleForm = {
+  name: "",
+  season: "",
+  description: "",
+  sortOrder: "0",
+  active: true,
 };
 
 const DESTINATION_BADGE: Record<Destination, string> = {
@@ -233,6 +261,20 @@ export default function AdminDashboardPage() {
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
+  const [bundles, setBundles] = useState<Bundle[]>([]);
+  const [bundlesLoading, setBundlesLoading] = useState(true);
+  const [bundlesError, setBundlesError] = useState("");
+  const [bundleFormOpen, setBundleFormOpen] = useState(false);
+  const [editingBundleId, setEditingBundleId] = useState<string | null>(null);
+  const [bundleForm, setBundleForm] = useState<BundleForm>(emptyBundleForm);
+  const [bundleCoverFile, setBundleCoverFile] = useState<File | null>(null);
+  const [bundleCoverPreview, setBundleCoverPreview] = useState("");
+  const [bundleCoverUrl, setBundleCoverUrl] = useState("");
+  const [bundleProductIds, setBundleProductIds] = useState<string[]>([]);
+  const [bundleSaving, setBundleSaving] = useState(false);
+  const [bundleToDelete, setBundleToDelete] = useState<Bundle | null>(null);
+  const [bundleDeleteLoading, setBundleDeleteLoading] = useState(false);
+
   const adminFetch = useCallback(async (path: string, init: RequestInit = {}) => {
     const currentUser = auth?.currentUser;
     if (!currentUser) throw new Error("Sesi admin tidak ditemukan. Silakan login ulang.");
@@ -258,6 +300,19 @@ export default function AdminDashboardPage() {
     setVisitors(result.visitors);
     if (result.productsError) setError(result.productsError);
     setLoading(false);
+  }, [adminFetch]);
+
+  const loadBundles = useCallback(async () => {
+    setBundlesLoading(true);
+    try {
+      const data = await adminFetch("/api/admin/bundles");
+      setBundles((data?.bundles as Bundle[] | undefined) ?? []);
+      setBundlesError("");
+    } catch (err) {
+      setBundlesError(err instanceof Error ? err.message : "Gagal memuat bundel.");
+    } finally {
+      setBundlesLoading(false);
+    }
   }, [adminFetch]);
 
   useEffect(() => {
@@ -289,6 +344,27 @@ export default function AdminDashboardPage() {
       setVisitors(result.visitors);
       if (result.productsError) setError(result.productsError);
       setLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user, adminFetch]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    void (async () => {
+      try {
+        const data = await adminFetch("/api/admin/bundles");
+        if (!active) return;
+        setBundles((data?.bundles as Bundle[] | undefined) ?? []);
+        setBundlesError("");
+      } catch (err) {
+        if (!active) return;
+        setBundlesError(err instanceof Error ? err.message : "Gagal memuat bundel.");
+      } finally {
+        if (active) setBundlesLoading(false);
+      }
     })();
     return () => {
       active = false;
@@ -440,6 +516,149 @@ export default function AdminDashboardPage() {
       setError(message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  function openCreateBundleForm() {
+    setEditingBundleId(null);
+    setBundleForm(emptyBundleForm);
+    setBundleCoverFile(null);
+    setBundleCoverPreview("");
+    setBundleCoverUrl("");
+    setBundleProductIds([]);
+    setError("");
+    setSuccess("");
+    setBundleFormOpen(true);
+  }
+
+  function openEditBundleForm(bundle: Bundle) {
+    setEditingBundleId(bundle.id);
+    setBundleForm({
+      name: bundle.name,
+      season: bundle.season,
+      description: bundle.description,
+      sortOrder: String(bundle.sortOrder ?? 0),
+      active: bundle.active,
+    });
+    setBundleCoverFile(null);
+    setBundleCoverPreview("");
+    setBundleCoverUrl(bundle.cover ?? "");
+    setBundleProductIds(bundle.items ?? []);
+    setError("");
+    setSuccess("");
+    setBundleFormOpen(true);
+  }
+
+  function closeBundleForm() {
+    setBundleFormOpen(false);
+    if (bundleCoverPreview) URL.revokeObjectURL(bundleCoverPreview);
+  }
+
+  function toggleBundleProduct(id: string) {
+    setBundleProductIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  async function toggleBundleActive(bundle: Bundle) {
+    setError("");
+    setSuccess("");
+    try {
+      await adminFetch(`/api/admin/bundles/${bundle.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: bundle.name,
+          season: bundle.season,
+          description: bundle.description,
+          cover: bundle.cover,
+          active: !bundle.active,
+          sortOrder: bundle.sortOrder,
+          items: bundle.items,
+        }),
+      });
+      setSuccess(
+        `Bundel "${bundle.name}" sekarang ${!bundle.active ? "aktif" : "nonaktif"}.`,
+      );
+      await loadBundles();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengubah status bundel.");
+    }
+  }
+
+  async function handleBundleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!bundleForm.name.trim()) return setError("Nama bundel wajib diisi.");
+    if (!bundleForm.season.trim())
+      return setError("Musim (season) wajib diisi, mis. Spring 2026.");
+    if (bundleProductIds.length === 0)
+      return setError("Pilih minimal 1 produk untuk bundel.");
+
+    setBundleSaving(true);
+    try {
+      let cover = bundleCoverUrl;
+      if (bundleCoverFile) {
+        const { blob, name } = await compressImageToJpeg(bundleCoverFile);
+        const dataBase64 = await blobToBase64(blob);
+        const uploaded = await adminFetch("/api/admin/upload", {
+          method: "POST",
+          body: JSON.stringify({ name, mimeType: "image/jpeg", dataBase64 }),
+        });
+        cover = String(uploaded?.url ?? "");
+        if (!cover) throw new Error("Upload cover ke Google Drive gagal.");
+      }
+
+      const payload = {
+        name: bundleForm.name.trim(),
+        season: bundleForm.season.trim(),
+        description: bundleForm.description.trim(),
+        cover,
+        active: bundleForm.active,
+        sortOrder: Number(bundleForm.sortOrder) || 0,
+        items: bundleProductIds,
+      };
+
+      if (editingBundleId) {
+        await adminFetch(`/api/admin/bundles/${editingBundleId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        setSuccess("Bundel berhasil diperbarui.");
+      } else {
+        await adminFetch("/api/admin/bundles", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        setSuccess("Bundel baru berhasil disimpan.");
+      }
+
+      closeBundleForm();
+      await loadBundles();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan bundel.");
+    } finally {
+      setBundleSaving(false);
+    }
+  }
+
+  async function handleDeleteBundle() {
+    if (!bundleToDelete) return;
+    setBundleDeleteLoading(true);
+    setError("");
+    setSuccess("");
+    try {
+      await adminFetch(`/api/admin/bundles/${bundleToDelete.id}`, {
+        method: "DELETE",
+      });
+      setSuccess(`Bundel "${bundleToDelete.name}" dihapus.`);
+      setBundleToDelete(null);
+      await loadBundles();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghapus bundel.");
+    } finally {
+      setBundleDeleteLoading(false);
     }
   }
 
@@ -783,10 +1002,317 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
+        <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl mt-4 overflow-hidden">
+          <div className="p-5 border-b border-gaya-blush/60 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+            <div>
+              <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Bundling — GAYA Kita</h2>
+              <p className="text-sm text-gaya-text mt-1">
+                Padu padan produk per season yang tampil di halaman GAYA Kita. Atur nama, musim, dan urutannya di sini.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openCreateBundleForm}
+              className="flex items-center gap-2 bg-gaya-wine hover:bg-gaya-wine-dark text-gaya-cream-light text-sm font-semibold px-4 py-2.5 rounded-full transition"
+            >
+              <Plus size={16} />
+              Tambah Bundling
+            </button>
+          </div>
+
+          {bundlesError && (
+            <p role="alert" className="mx-5 mt-4 text-sm text-gaya-wine bg-gaya-blush/30 border border-gaya-blush/70 rounded-xl px-4 py-3">
+              Belum bisa memuat bundel: {bundlesError} Pastikan Code.gs versi terbaru sudah di-deploy.
+            </p>
+          )}
+
+          <div className="p-5 space-y-3">
+            {bundlesLoading ? (
+              <p className="text-sm text-gaya-text">Memuat bundel...</p>
+            ) : bundles.length === 0 ? (
+              <p className="text-sm text-gaya-text">
+                Belum ada bundel. Buat bundel pertamamu dengan tombol Tambah Bundling.
+              </p>
+            ) : (
+              bundles.map((bundle) => {
+                const firstProduct = products.find((p) => p.id === bundle.items[0]);
+                const coverSrc = bundle.cover || firstProduct?.image || "";
+                return (
+                  <div
+                    key={bundle.id}
+                    className="flex flex-wrap items-center gap-4 rounded-xl border border-gaya-blush/60 bg-gaya-cream p-4"
+                  >
+                    {coverSrc ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={coverSrc}
+                        alt=""
+                        className="h-14 w-14 rounded-lg object-cover border border-gaya-blush/70"
+                      />
+                    ) : (
+                      <div
+                        className="h-14 w-14 rounded-lg bg-gaya-blush/40 border border-gaya-blush/70"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-cormorant text-xl font-semibold leading-tight text-gaya-wine">
+                        {bundle.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gaya-text">
+                        {bundle.season} · {bundle.items.length} produk · urutan {bundle.sortOrder}
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
+                        bundle.active
+                          ? "bg-gaya-wine text-gaya-cream-light"
+                          : "bg-gaya-blush/50 text-gaya-wine"
+                      }`}
+                    >
+                      {bundle.active ? "Aktif" : "Nonaktif"}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleBundleActive(bundle)}
+                        className="flex items-center gap-1 border border-gaya-blush/70 hover:border-gaya-gold rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+                      >
+                        {bundle.active ? "Nonaktifkan" : "Aktifkan"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditBundleForm(bundle)}
+                        aria-label={`Edit bundel ${bundle.name}`}
+                        className="flex items-center gap-1 border border-gaya-blush/70 hover:border-gaya-gold rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+                      >
+                        <Pencil size={14} /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBundleToDelete(bundle)}
+                        aria-label={`Hapus bundel ${bundle.name}`}
+                        className="flex items-center gap-1 border border-gaya-blush/70 text-gaya-wine hover:bg-gaya-blush/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+                      >
+                        <Trash2 size={14} /> Hapus
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
         <Link href="/" className="inline-block mt-5 text-sm font-semibold text-gaya-wine hover:underline">
           ← Lihat halaman publik
         </Link>
       </div>
+
+      {bundleFormOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 overflow-y-auto px-4 py-8">
+          <div className="min-h-full flex items-start justify-center">
+            <form
+              onSubmit={handleBundleSubmit}
+              className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6 w-full max-w-2xl shadow-xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">
+                  {editingBundleId ? "Edit Bundling" : "Tambah Bundling"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={closeBundleForm}
+                  aria-label="Tutup form bundel"
+                  className="text-gaya-text hover:text-gaya-wine-dark"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label htmlFor="b-name" className={labelClass}>Nama Bundling *</label>
+                  <input
+                    id="b-name"
+                    value={bundleForm.name}
+                    onChange={(e) => setBundleForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="mis. Hangout Weekend"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="b-season" className={labelClass}>Musim (Season) *</label>
+                    <input
+                      id="b-season"
+                      value={bundleForm.season}
+                      onChange={(e) => setBundleForm((f) => ({ ...f, season: e.target.value }))}
+                      placeholder="mis. Spring 2026"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="b-sort" className={labelClass}>Urutan tampil</label>
+                    <input
+                      id="b-sort"
+                      type="number"
+                      value={bundleForm.sortOrder}
+                      onChange={(e) => setBundleForm((f) => ({ ...f, sortOrder: e.target.value }))}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="b-desc" className={labelClass}>Deskripsi</label>
+                  <textarea
+                    id="b-desc"
+                    rows={3}
+                    value={bundleForm.description}
+                    onChange={(e) => setBundleForm((f) => ({ ...f, description: e.target.value }))}
+                    placeholder="Ceritakan gaya padu padan bundel ini..."
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="b-cover" className={labelClass}>Foto cover (opsional)</label>
+                  <input
+                    id="b-cover"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      setBundleCoverFile(file);
+                      setBundleCoverPreview(file ? URL.createObjectURL(file) : "");
+                    }}
+                    className={inputClass}
+                  />
+                  {(bundleCoverPreview || bundleCoverUrl) && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={bundleCoverPreview || bundleCoverUrl}
+                      alt="Pratinjau cover bundel"
+                      className="mt-2 h-24 w-24 rounded-lg object-cover border border-gaya-blush/70"
+                    />
+                  )}
+                  <p className="mt-1 text-xs text-gaya-text">
+                    Kosongkan bila ingin memakai foto produk pertama dalam bundel.
+                  </p>
+                </div>
+
+                <div>
+                  <span className={labelClass}>Pilih Produk *</span>
+                  <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-gaya-blush/70 bg-gaya-cream p-2">
+                    {products.length === 0 ? (
+                      <p className="px-2 py-3 text-sm text-gaya-text">
+                        Belum ada produk di katalog. Tambahkan produk dulu.
+                      </p>
+                    ) : (
+                      products.map((p) => (
+                        <label
+                          key={p.id}
+                          className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-gaya-cream-light"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={bundleProductIds.includes(p.id)}
+                            onChange={() => toggleBundleProduct(p.id)}
+                            className="h-4 w-4 shrink-0 accent-gaya-wine"
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={p.images?.[0] ?? p.image}
+                            alt=""
+                            className="h-10 w-10 shrink-0 rounded-md object-cover border border-gaya-blush/70"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium text-gaya-wine-dark">
+                              {p.name}
+                            </span>
+                            <span className="block text-xs text-gaya-text">
+                              {getDestinationLabel(p.destination)} · {formatPrice(p.price)}
+                            </span>
+                          </span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-gaya-text">
+                    {bundleProductIds.length} produk dipilih
+                  </p>
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gaya-wine-dark">
+                  <input
+                    type="checkbox"
+                    checked={bundleForm.active}
+                    onChange={(e) =>
+                      setBundleForm((f) => ({ ...f, active: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-gaya-wine"
+                  />
+                  Tampilkan di halaman GAYA Kita (aktif)
+                </label>
+              </div>
+
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="submit"
+                  disabled={bundleSaving}
+                  className="flex-1 bg-gaya-wine hover:bg-gaya-wine-dark disabled:opacity-60 text-gaya-cream-light text-sm font-semibold py-2.5 rounded-full transition"
+                >
+                  {bundleSaving
+                    ? "Menyimpan..."
+                    : editingBundleId
+                      ? "Simpan Perubahan"
+                      : "Simpan Bundling"}
+                </button>
+                <button
+                  type="button"
+                  disabled={bundleSaving}
+                  onClick={closeBundleForm}
+                  className="flex-1 border border-gaya-blush/70 text-sm font-semibold py-2.5 rounded-full"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {bundleToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-5">
+          <div className="bg-gaya-cream-light rounded-2xl p-6 w-full max-w-sm">
+            <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Hapus bundel?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-gaya-text">
+              Bundel “{bundleToDelete.name}” akan dihapus permanen dan tidak
+              tampil lagi di halaman GAYA Kita.
+            </p>
+            <div className="mt-6 flex gap-2">
+              <button
+                type="button"
+                disabled={bundleDeleteLoading}
+                onClick={handleDeleteBundle}
+                className="flex-1 bg-gaya-wine hover:bg-gaya-wine-dark disabled:opacity-60 text-gaya-cream-light text-sm font-semibold py-2.5 rounded-full"
+              >
+                {bundleDeleteLoading ? "Menghapus..." : "Ya, Hapus"}
+              </button>
+              <button
+                type="button"
+                disabled={bundleDeleteLoading}
+                onClick={() => setBundleToDelete(null)}
+                className="flex-1 border border-gaya-blush/70 text-sm font-semibold py-2.5 rounded-full"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {deleting && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-5">

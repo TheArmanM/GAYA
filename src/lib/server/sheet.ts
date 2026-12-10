@@ -1,4 +1,5 @@
 import {
+  categories,
   destinationFromMarketplace,
   getDestinationLabel,
   isDestination,
@@ -6,6 +7,7 @@ import {
   type Destination,
   type Product,
 } from "@/data/products";
+import { looks as fallbackLooks } from "@/data/looks";
 
 // FILE SERVER-ONLY: hanya boleh diimpor dari Route Handler / Server
 // Component. Berisi token Google Sheet — jangan pernah impor dari
@@ -254,6 +256,202 @@ export async function sheetUploadImage(input: {
   const url = String(data.url ?? "");
   if (!url) throw new Error("Upload Drive tidak mengembalikan URL gambar.");
   return { url, fileId: String(data.fileId ?? "") };
+}
+
+// ------------------------------------------------------------------ bundles
+
+export type Bundle = {
+  id: string;
+  name: string;
+  season: string;
+  description: string;
+  cover: string;
+  active: boolean;
+  sortOrder: number;
+  items: string[];
+  createdAt: string;
+};
+
+export type BundleInput = {
+  name: string;
+  season: string;
+  description: string;
+  cover: string;
+  active: boolean;
+  sortOrder: number;
+  items: string[];
+};
+
+export type ResolvedBundleItem = {
+  role: string;
+  product: Product | null;
+  placeholderName?: string;
+};
+
+export type ResolvedBundle = {
+  id: string;
+  name: string;
+  season: string;
+  description: string;
+  cover: string;
+  coverAlt: string;
+  items: ResolvedBundleItem[];
+};
+
+function parseItemsCell(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean);
+  if (typeof value === "string" && value.trim().startsWith("[")) {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v).trim()).filter(Boolean);
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+export function normalizeSheetBundle(row: RawRow): Bundle {
+  return {
+    id: String(row.id ?? ""),
+    name: String(row.name ?? ""),
+    season: String(row.season ?? ""),
+    description: String(row.description ?? ""),
+    cover: String(row.cover ?? ""),
+    active: row.active === true || String(row.active ?? "") === "true",
+    sortOrder: toNumber(row.sortOrder),
+    items: parseItemsCell(row.items),
+    createdAt: String(row.createdAt ?? ""),
+  };
+}
+
+export function parseBundleInput(body: unknown): BundleInput {
+  if (!body || typeof body !== "object") throw new Error("Body JSON tidak valid.");
+  const b = body as Record<string, unknown>;
+
+  const name = String(b.name ?? "").trim();
+  const season = String(b.season ?? "").trim();
+  const items = Array.isArray(b.items)
+    ? b.items.map((v) => String(v).trim()).filter(Boolean)
+    : [];
+
+  if (!name) throw new Error("Nama bundel wajib diisi.");
+  if (!season) throw new Error("Musim (season) wajib diisi, mis. Spring 2026.");
+  if (items.length === 0) throw new Error("Pilih minimal 1 produk untuk bundel.");
+  if (items.length > 20) throw new Error("Produk dalam satu bundel maksimal 20.");
+
+  return {
+    name,
+    season,
+    description: String(b.description ?? "").trim(),
+    cover: String(b.cover ?? "").trim(),
+    active: b.active === undefined ? true : Boolean(b.active),
+    sortOrder: toNumber(b.sortOrder),
+    items,
+  };
+}
+
+function bundleToParams(input: BundleInput): Record<string, string> {
+  return {
+    name: input.name,
+    season: input.season,
+    description: input.description,
+    cover: input.cover,
+    active: input.active ? "true" : "false",
+    sortOrder: String(input.sortOrder),
+    items: JSON.stringify(input.items),
+  };
+}
+
+export async function sheetListBundles(
+  options: { revalidate?: number } = {},
+): Promise<Bundle[]> {
+  const data = await sheetAction("bundles", {}, options);
+  const rows = (data.bundles as RawRow[] | undefined) ?? [];
+  return rows.map(normalizeSheetBundle).filter((b) => b.id && b.name);
+}
+
+export async function sheetCreateBundle(input: BundleInput): Promise<Bundle> {
+  const id = `b_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const data = await sheetAction("bundleCreate", { id, ...bundleToParams(input) });
+  return normalizeSheetBundle((data.bundle as RawRow) ?? { id });
+}
+
+export async function sheetUpdateBundle(id: string, input: BundleInput): Promise<Bundle> {
+  const data = await sheetAction("bundleUpdate", { id, ...bundleToParams(input) });
+  return normalizeSheetBundle((data.bundle as RawRow) ?? {});
+}
+
+export async function sheetDeleteBundle(id: string): Promise<void> {
+  await sheetAction("bundleDelete", { id });
+}
+
+function categoryDisplayName(slug: string): string {
+  return categories.find((c) => c.slug === slug)?.name ?? slug;
+}
+
+function staticLooksAsBundles(pool: Product[]): ResolvedBundle[] {
+  const byId = new Map(pool.map((p) => [p.id, p]));
+  return fallbackLooks.map((look) => ({
+    id: look.slug,
+    name: look.title,
+    season: "Special Collection",
+    description: look.description,
+    cover: look.cover ?? "",
+    coverAlt: look.coverAlt,
+    items: look.items.map((item) => ({
+      role: item.role,
+      product: item.productId ? (byId.get(item.productId) ?? null) : null,
+      placeholderName: item.placeholderName,
+    })),
+  }));
+}
+
+/**
+ * Bundel aktif untuk halaman GAYA Kita: dari Google Sheet (cache 60 detik),
+ * ter-resolve ke produk katalog. Bila belum ada bundel aktif / Sheet belum
+ * terkonfigurasi, pakai looks statis di src/data/looks.ts sebagai fallback.
+ */
+export async function getSiteBundles(): Promise<ResolvedBundle[]> {
+  if (!isSheetConfigured) {
+    return staticLooksAsBundles(fallbackProducts);
+  }
+  try {
+    const [bundles, sheetProducts] = await Promise.all([
+      sheetListBundles({ revalidate: 60 }),
+      sheetListProducts({ revalidate: 60 }),
+    ]);
+    const pool = sheetProducts.length ? sheetProducts : fallbackProducts;
+    const byId = new Map(pool.map((p) => [p.id, p]));
+    const active = bundles
+      .filter((b) => b.active)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+    const resolved: ResolvedBundle[] = [];
+    for (const bundle of active) {
+      const items: ResolvedBundleItem[] = [];
+      for (const pid of bundle.items) {
+        const product = byId.get(pid);
+        if (!product) continue;
+        items.push({ role: categoryDisplayName(product.category), product });
+      }
+      if (items.length === 0) continue;
+      resolved.push({
+        id: bundle.id,
+        name: bundle.name,
+        season: bundle.season || "Special Collection",
+        description: bundle.description,
+        cover: bundle.cover || items[0]?.product?.image || "",
+        coverAlt: bundle.name,
+        items,
+      });
+    }
+    return resolved.length ? resolved : staticLooksAsBundles(pool);
+  } catch {
+    return staticLooksAsBundles(fallbackProducts);
+  }
 }
 
 /**
