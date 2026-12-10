@@ -2,13 +2,12 @@ rules_version = '2';
 
 // File di path products/: public read (tanpa login), write hanya admin.
 // Pengunjung web tidak punya akun — akun Auth hanya untuk admin yang
-// dibuat manual di Firebase Console. GANTI email di bawah dengan email
-// admin yang sama seperti firestore.rules sebelum deploy.
+// dibuat manual di Firebase Console (email sama seperti firestore.rules).
 service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'ganti-dengan-email-admin@example.com';
+        && request.auth.token.email == 'nixianoxi@gmail.com';
     }
 
     match /products/{allPaths=**} {
