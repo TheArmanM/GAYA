@@ -110,7 +110,7 @@ function BundleSection({
   return (
     <section aria-labelledby={`look-${bundle.id}`} className="py-10 sm:py-12">
       <div className="grid items-center gap-8 md:grid-cols-2">
-        <div className={flip ? "md:order-2" : undefined}>
+        <div className={`min-w-0 ${flip ? "md:order-2" : ""}`}>
           {coverSrc && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -118,12 +118,12 @@ function BundleSection({
               alt={bundle.coverAlt}
               width={1000}
               height={750}
-              className="aspect-[4/3] w-full rounded-xl border border-gaya-blush object-cover"
+              className="aspect-[4/3] w-full rounded-xl border border-gaya-blush bg-gaya-cream-light object-contain p-3 sm:p-5"
             />
           )}
         </div>
 
-        <div className={flip ? "md:order-1" : undefined}>
+        <div className={`min-w-0 ${flip ? "md:order-1" : ""}`}>
           <p className="text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
             Look {String(index + 1).padStart(2, "0")}
           </p>
