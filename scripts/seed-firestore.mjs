@@ -42,10 +42,18 @@ const env = loadEnvLocal();
 const email = env.FIREBASE_SEED_EMAIL;
 const password = env.FIREBASE_SEED_PASSWORD;
 
-if (!email || !password) {
+if (!email) {
   console.error(
-    "FIREBASE_SEED_EMAIL / FIREBASE_SEED_PASSWORD belum diisi di .env.local. " +
+    "FIREBASE_SEED_EMAIL belum diisi di .env.local. " +
       "Buat user admin di Firebase Console > Authentication > Users dulu.",
+  );
+  process.exit(1);
+}
+
+if (!password) {
+  console.error(
+    "FIREBASE_SEED_PASSWORD belum diisi di .env.local. " +
+      "Isi password akun admin langsung di file tersebut (jangan lewat chat).",
   );
   process.exit(1);
 }
