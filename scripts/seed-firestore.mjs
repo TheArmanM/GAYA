@@ -2,6 +2,8 @@
  * Seed Firestore dari data statis src/data/products.ts.
  * Memakai Web SDK (bukan Admin SDK), jadi harus login sebagai
  * user admin Email/Password yang dibuat di Firebase Console.
+ * Script ini hanya sign-in sebagai admin — tidak membuat akun baru.
+ * Pengunjung web tidak punya akun: tidak ada registrasi publik.
  *
  * Prasyarat:
  * 1. Authentication > Email/Password aktif, user admin dibuat manual.

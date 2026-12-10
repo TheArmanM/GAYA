@@ -1,8 +1,13 @@
 rules_version = '2';
 
-// Products & categories: public read, write hanya admin.
-// GANTI email di bawah dengan email user admin yang dibuat di
-// Firebase Console > Authentication > Users sebelum deploy rules ini.
+// Web ini etalase produk affiliate: pengunjung TIDAK perlu akun,
+// tidak ada registrasi/login publik di aplikasi. Alur publik:
+// masuk web > pilih produk > klik link affiliate (Shopee/TikTok).
+// Products & categories: public read (tanpa login), write hanya admin.
+// Akun admin dibuat manual di Firebase Console > Authentication > Users
+// (bukan lewat pendaftaran di web). GANTI email di bawah dengan email
+// admin tersebut sebelum deploy rules ini; selama masih placeholder,
+// semua write ditolak (deny by default).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {

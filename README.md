@@ -38,3 +38,17 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 # GAYA
 # GAYA
 # GAYA
+
+## Firebase (admin-only)
+
+Web ini adalah etalase produk affiliate: pengunjung **tidak perlu akun** — alurnya masuk web, memilih produk, lalu klik tombol beli yang mengarahkan ke Shopee/TikTok/marketplace lain. Tidak ada registrasi atau login publik di aplikasi.
+
+Firebase Authentication hanya dipakai admin untuk mengelola data:
+
+1. Aktifkan Firestore, Storage, dan Authentication (Email/Password) di Firebase Console.
+2. Buat akun admin **manual** di Authentication > Users. Jangan buat halaman daftar untuk pengunjung.
+3. Ganti email placeholder di `firestore.rules` dan `storage.rules` dengan email admin, lalu deploy rules.
+4. Isi `FIREBASE_SEED_EMAIL`/`FIREBASE_SEED_PASSWORD` di `.env.local`, lalu jalankan `npm run seed:firebase` untuk mengunggah produk/kategori dari `src/data/products.ts` ke Firestore.
+5. Di Vercel, tambahkan variabel `NEXT_PUBLIC_FIREBASE_*` (lihat `.env.example`) agar production bisa terhubung.
+
+Rules-nya: produk/kategori bisa dibaca siapa saja tanpa login, tetapi hanya admin yang bisa menulis/mengubah data.

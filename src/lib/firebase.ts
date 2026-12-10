@@ -28,6 +28,10 @@ const app: FirebaseApp | undefined = isFirebaseConfigured
 
 export const firebaseApp = app;
 export const db: Firestore | undefined = app ? getFirestore(app) : undefined;
+// Auth HANYA untuk admin (seed/kelola data). Web ini etalase publik:
+// pengunjung tidak login dan tidak bisa daftar akun. Jangan tambahkan
+// sign-up UI / createUserWithEmailAndPassword di aplikasi — akun admin
+// dibuat manual di Firebase Console > Authentication > Users.
 export const auth: Auth | undefined = app ? getAuth(app) : undefined;
 export const storage: FirebaseStorage | undefined = app
   ? getStorage(app)
