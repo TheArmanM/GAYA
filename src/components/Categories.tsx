@@ -11,7 +11,7 @@ export default function Categories({ products }: Props) {
     <section id="categories" className="max-w-7xl mx-auto px-5 lg:px-8 py-14">
       <div className="flex justify-between items-center mb-7">
         <div>
-          <p className="text-xs text-[#d65a55] font-semibold tracking-widest uppercase">
+          <p className="text-xs text-[#6E3447] font-semibold tracking-widest uppercase">
             Find Your Style
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold mt-2">
@@ -21,7 +21,7 @@ export default function Categories({ products }: Props) {
 
         <Link
           href="#products"
-          className="text-sm text-[#c84d49] font-semibold flex items-center gap-2"
+          className="text-sm text-[#6E3447] font-semibold flex items-center gap-2"
         >
           View All <ArrowRight size={16} />
         </Link>
@@ -52,7 +52,7 @@ export default function Categories({ products }: Props) {
                 <h3 className="font-bold text-sm">
                   {category.name}
                 </h3>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-[#8A5A68] mt-1">
                   {count > 0 ? `${count} Items` : "Segera hadir"}
                 </p>
                 <div className="mt-2 text-sm font-semibold">

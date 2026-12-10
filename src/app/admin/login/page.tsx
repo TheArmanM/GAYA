@@ -76,11 +76,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fffaf5] flex items-center justify-center px-5 py-12">
-      <div className="w-full max-w-md bg-white border border-[#eee2db] rounded-3xl shadow-sm p-8">
-        <p className="text-center text-3xl text-[#d76e6b]">✿</p>
+    <main className="min-h-screen bg-[#F6EEE8] flex items-center justify-center px-5 py-12">
+      <div className="w-full max-w-md bg-white border border-[#E8C4C4]/70 rounded-3xl shadow-sm p-8">
+        <p className="text-center text-3xl text-[#6E3447]">✿</p>
         <h1 className="text-2xl font-bold text-center mt-3">Login Admin</h1>
-        <p className="text-sm text-gray-500 text-center mt-2">
+        <p className="text-sm text-[#8A5A68] text-center mt-2">
           Khusus admin. Pengunjung web tidak perlu login.
         </p>
 
@@ -88,14 +88,14 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-email"
-              className="block text-xs font-semibold tracking-wide text-gray-600 uppercase mb-2"
+              className="block text-xs font-semibold tracking-wide text-[#8A5A68] uppercase mb-2"
             >
               Email admin
             </label>
             <div className="relative">
               <Mail
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5A68]"
               />
               <input
                 id="admin-email"
@@ -105,7 +105,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email akun admin"
-                className="w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#df625e] transition"
+                className="w-full bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#6E3447] transition"
               />
             </div>
           </div>
@@ -113,14 +113,14 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-xs font-semibold tracking-wide text-gray-600 uppercase mb-2"
+              className="block text-xs font-semibold tracking-wide text-[#8A5A68] uppercase mb-2"
             >
               Password
             </label>
             <div className="relative">
               <Lock
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5A68]"
               />
               <input
                 id="admin-password"
@@ -130,13 +130,13 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password akun admin"
-                className="w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-3 pl-11 pr-12 text-sm outline-none focus:border-[#df625e] transition"
+                className="w-full bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-3 pl-11 pr-12 text-sm outline-none focus:border-[#6E3447] transition"
               />
               <button
                 type="button"
                 aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A5A68] hover:text-[#8A5A68]"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -146,7 +146,7 @@ export default function AdminLoginPage() {
           {error && (
             <p
               role="alert"
-              className="text-sm text-[#c81e1e] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-4 py-3"
+              className="text-sm text-[#6E3447] bg-[#E8C4C4]/30 border border-[#E8C4C4]/70 rounded-xl px-4 py-3"
             >
               {error}
             </p>
@@ -155,13 +155,13 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#e6504b] hover:bg-[#c83e3a] disabled:opacity-60 text-white text-sm font-semibold py-3 rounded-xl transition"
+            className="w-full bg-[#6E3447] hover:bg-[#3E1B28] disabled:opacity-60 text-white text-sm font-semibold py-3 rounded-xl transition"
           >
             {loading ? "Memeriksa..." : "Login ke Dashboard"}
           </button>
         </form>
 
-        <p className="text-xs text-gray-400 text-center mt-6 leading-relaxed">
+        <p className="text-xs text-[#8A5A68] text-center mt-6 leading-relaxed">
           Belum punya akun admin? Akun hanya dibuat oleh pemilik web di
           Firebase Console — pendaftaran publik tidak tersedia.
         </p>

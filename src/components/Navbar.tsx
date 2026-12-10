@@ -35,7 +35,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-[#fffaf5]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-[#F6EEE8]/95 backdrop-blur-md">
       <nav className="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
 
         <Link href="/#home" aria-label="GAYA — Beranda" className="flex items-center shrink-0">
@@ -50,10 +50,10 @@ export default function Navbar() {
                 key={item.name}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`text-sm font-medium transition-colors hover:text-[#dc5955] ${
+                className={`text-sm font-medium transition-colors hover:text-[#6E3447] ${
                   active
-                    ? "text-[#c94f4d] border-b-2 border-[#c94f4d] pb-2"
-                    : "text-[#292522]"
+                    ? "text-[#6E3447] border-b-2 border-[#6E3447] pb-2"
+                    : "text-[#3E1B28]"
                 }`}
               >
                 {item.name}
@@ -73,7 +73,7 @@ export default function Navbar() {
 
           <Link href="/#products" className="relative" aria-label="Produk pilihan">
             <ShoppingBag size={22} strokeWidth={1.7} />
-            <span className="absolute -top-2 -right-2 bg-[#e6504b] text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+            <span className="absolute -top-2 -right-2 bg-[#6E3447] text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
               0
             </span>
           </Link>
@@ -89,7 +89,7 @@ export default function Navbar() {
       </nav>
 
       {menuOpen && (
-        <div className="lg:hidden border-t border-[#f0e5de] bg-[#fffaf5] px-6 py-4">
+        <div className="lg:hidden border-t border-[#E8C4C4]/60 bg-[#F6EEE8] px-6 py-4">
           {navigation.map((item) => (
             <Link
               key={item.name}

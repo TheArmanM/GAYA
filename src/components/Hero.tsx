@@ -8,19 +8,19 @@ export default function Hero() {
         <div className="grid lg:grid-cols-2 items-center gap-8">
 
           <div className="relative z-10 py-8 lg:py-12">
-            <div className="inline-flex items-center gap-2 bg-[#fae9e4] text-[#b84d4a] px-4 py-2 rounded-full text-xs font-semibold mb-7">
+            <div className="inline-flex items-center gap-2 bg-[#E8C4C4]/70 text-[#6E3447] px-4 py-2 rounded-full text-xs font-semibold mb-7">
               <Sparkles size={14} />
               NEW COLLECTION
             </div>
 
-            <h1 className="font-serif text-5xl sm:text-6xl xl:text-[72px] leading-[1.08] font-bold text-[#211d19]">
+            <h1 className="font-serif text-5xl sm:text-6xl xl:text-[72px] leading-[1.08] font-bold text-[#3E1B28]">
               Stylish Looks.
               <br />
               Everyday{" "}
-              <span className="text-[#df625e]">You.</span>
+              <span className="text-[#6E3447]">You.</span>
             </h1>
 
-            <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-md mt-7">
+            <p className="text-[#8A5A68] text-base sm:text-lg leading-relaxed max-w-md mt-7">
               Temukan gaya terbaikmu dengan koleksi fashion pilihan.
               Tampil percaya diri, stylish, dan nyaman setiap hari.
             </p>
@@ -28,7 +28,7 @@ export default function Hero() {
             <div className="flex flex-wrap gap-3 mt-8">
               <Link
                 href="#products"
-                className="inline-flex items-center gap-3 bg-[#e6504b] hover:bg-[#cb403d] text-white px-7 py-4 rounded-xl font-semibold text-sm transition"
+                className="inline-flex items-center gap-3 bg-[#6E3447] hover:bg-[#3E1B28] text-white px-7 py-4 rounded-xl font-semibold text-sm transition"
               >
                 Shop Now
                 <ArrowRight size={17} />
@@ -36,7 +36,7 @@ export default function Hero() {
 
               <Link
                 href="#categories"
-                className="inline-flex items-center gap-3 border border-[#dca9a2] hover:bg-[#f9ece6] px-6 py-4 rounded-xl font-semibold text-sm transition"
+                className="inline-flex items-center gap-3 border border-[#C97B84] hover:bg-[#FBF6F2] px-6 py-4 rounded-xl font-semibold text-sm transition"
               >
                 Explore Collections
               </Link>
@@ -63,12 +63,12 @@ export default function Hero() {
                   Loved by Fashion Lovers
                 </p>
                 <div className="flex items-center gap-1 mt-1">
-                  <div className="flex text-[#e9b63c]">
+                  <div className="flex text-[#B8956A]">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star key={star} size={11} fill="currentColor" />
                     ))}
                   </div>
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[10px] text-[#8A5A68]">
                     Discover your style
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export default function Hero() {
           </div>
 
           <div className="relative min-h-[400px] sm:min-h-[550px] flex items-center justify-center">
-            <div className="absolute w-[90%] aspect-square max-w-[530px] rounded-full bg-[#ef7770] right-0 top-1/2 -translate-y-1/2" />
+            <div className="absolute w-[90%] aspect-square max-w-[530px] rounded-full bg-[#E8C4C4] right-0 top-1/2 -translate-y-1/2" />
 
             <div className="absolute top-12 right-12 text-white/60 text-6xl font-serif">
               ✿
@@ -90,12 +90,12 @@ export default function Hero() {
             />
 
             <div className="absolute z-20 bottom-5 left-0 sm:left-[-20px] bg-white/95 backdrop-blur rounded-2xl shadow-xl p-4 flex items-center gap-3">
-              <div className="w-11 h-11 bg-[#fce8e2] rounded-full flex items-center justify-center text-[#d95c57]">
+              <div className="w-11 h-11 bg-[#E8C4C4]/40 rounded-full flex items-center justify-center text-[#6E3447]">
                 <Star fill="currentColor" size={20} />
               </div>
               <div>
                 <p className="text-sm font-bold">Your Style, Your Choice</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#8A5A68]">
                   Find your favorite collection
                 </p>
               </div>

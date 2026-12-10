@@ -32,7 +32,7 @@ export default function ProductSection({ initialProducts }: Props) {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
         <div>
-          <p className="text-xs text-[#d65a55] font-semibold tracking-widest uppercase">
+          <p className="text-xs text-[#6E3447] font-semibold tracking-widest uppercase">
             Our Collection
           </p>
 
@@ -40,7 +40,7 @@ export default function ProductSection({ initialProducts }: Props) {
             New Arrivals
           </h2>
 
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-[#8A5A68] mt-2">
             Temukan produk favoritmu dari berbagai marketplace.
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function ProductSection({ initialProducts }: Props) {
         <div className="relative w-full md:w-72">
           <Search
             size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5A68]"
           />
 
           <input
@@ -56,20 +56,20 @@ export default function ProductSection({ initialProducts }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk..."
-            className="w-full bg-white border border-[#eee2db] rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#df625e] transition"
+            className="w-full bg-white border border-[#E8C4C4]/70 rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#6E3447] transition"
           />
         </div>
       </div>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-5">
-        <SlidersHorizontal size={18} className="text-gray-500 shrink-0 mr-1" />
+        <SlidersHorizontal size={18} className="text-[#8A5A68] shrink-0 mr-1" />
 
         <button
           onClick={() => setActiveCategory("all")}
           className={`px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
             activeCategory === "all"
-              ? "bg-[#e6504b] text-white"
-              : "bg-white border border-[#eee2db] text-gray-600 hover:border-[#e6504b]"
+              ? "bg-[#6E3447] text-white"
+              : "bg-white border border-[#E8C4C4]/70 text-[#8A5A68] hover:border-[#6E3447]"
           }`}
         >
           All Products
@@ -81,8 +81,8 @@ export default function ProductSection({ initialProducts }: Props) {
             onClick={() => setActiveCategory(category.slug)}
             className={`px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
               activeCategory === category.slug
-                ? "bg-[#e6504b] text-white"
-                : "bg-white border border-[#eee2db] text-gray-600 hover:border-[#e6504b]"
+                ? "bg-[#6E3447] text-white"
+                : "bg-white border border-[#E8C4C4]/70 text-[#8A5A68] hover:border-[#6E3447]"
             }`}
           >
             {category.name}
@@ -91,11 +91,11 @@ export default function ProductSection({ initialProducts }: Props) {
       </div>
 
       <div className="flex justify-between items-center mb-5">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-[#8A5A68]">
           Menampilkan {filteredProducts.length} produk
         </p>
 
-        <span className="text-xs text-[#c84d49] font-medium">
+        <span className="text-xs text-[#6E3447] font-medium">
           Curated with love ♥
         </span>
       </div>
@@ -107,10 +107,10 @@ export default function ProductSection({ initialProducts }: Props) {
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#eee2db] p-12 text-center">
-          <Search size={32} className="mx-auto text-gray-300 mb-3" />
+        <div className="bg-white rounded-2xl border border-[#E8C4C4]/70 p-12 text-center">
+          <Search size={32} className="mx-auto text-[#8A5A68] mb-3" />
           <h3 className="font-bold">Produk tidak ditemukan</h3>
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-[#8A5A68] mt-2">
             Coba kata kunci atau kategori lainnya.
           </p>
           <button
@@ -118,7 +118,7 @@ export default function ProductSection({ initialProducts }: Props) {
               setSearch("");
               setActiveCategory("all");
             }}
-            className="mt-4 text-sm text-[#d4534e] font-semibold"
+            className="mt-4 text-sm text-[#6E3447] font-semibold"
           >
             Reset pencarian
           </button>

@@ -17,10 +17,10 @@
 }
 
 :root {
-  --background: #fffaf5;
-  --foreground: #211d19;
-  --primary: #e6504b;
-  --secondary: #f8eae3;
+  --background: #F6EEE8;
+  --foreground: #3E1B28;
+  --primary: #6E3447;
+  --secondary: #E8C4C4;
 }
 
 * {
@@ -53,8 +53,8 @@ button {
 }
 
 ::selection {
-  background: #f4c6bd;
-  color: #211d19;
+  background: #E8C4C4;
+  color: #3E1B28;
 }
 
 img {

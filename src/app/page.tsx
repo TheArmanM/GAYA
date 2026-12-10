@@ -10,7 +10,7 @@ import { getSiteProducts } from "@/lib/server/sheet";
 export default async function Home() {
   const products = await getSiteProducts();
   return (
-    <main className="min-h-screen bg-[#fffaf5]">
+    <main className="min-h-screen bg-[#F6EEE8]">
 
       {/* Navigation */}
       <Navbar />

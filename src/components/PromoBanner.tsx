@@ -4,7 +4,7 @@ import { ArrowRight, Tag } from "lucide-react";
 export default function PromoBanner() {
   return (
     <section id="deals" className="max-w-7xl mx-auto px-5 lg:px-8 py-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#e85d57] to-[#f17d70] min-h-[230px] flex items-center">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6E3447] to-[#3E1B28] min-h-[230px] flex items-center">
 
         <div className="absolute right-0 top-0 w-1/2 h-full opacity-30">
           <img
@@ -30,7 +30,7 @@ export default function PromoBanner() {
 
           <Link
             href="#products"
-            className="inline-flex items-center gap-3 bg-white text-[#ce4d49] rounded-xl px-6 py-3 mt-6 text-sm font-bold hover:bg-[#fff0eb] transition"
+            className="inline-flex items-center gap-3 bg-white text-[#6E3447] rounded-xl px-6 py-3 mt-6 text-sm font-bold hover:bg-[#FBF6F2] transition"
           >
             Explore Deals
             <ArrowRight size={17} />
