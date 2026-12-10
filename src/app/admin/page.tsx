@@ -767,6 +767,37 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gaya-blush/70 bg-gaya-cream-light p-4 sm:p-5">
+          <div className="min-w-0 flex-1">
+            <p className="font-cormorant text-xl font-semibold text-gaya-wine">
+              Sumber Data Pemilihan Produk
+            </p>
+            <p className="mt-0.5 text-xs text-gaya-text">
+              Riset produk TikTok Shop yang sedang naik sebelum ditambahkan ke etalase:
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://www.fastmoss.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gaya-wine px-5 text-sm font-semibold text-gaya-wine transition hover:bg-gaya-wine hover:text-gaya-cream-light"
+            >
+              FastMoss
+              <ExternalLink size={14} />
+            </a>
+            <a
+              href="https://www.kalodata.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gaya-wine px-5 text-sm font-semibold text-gaya-wine transition hover:bg-gaya-wine hover:text-gaya-cream-light"
+            >
+              Kalodata
+              <ExternalLink size={14} />
+            </a>
+          </div>
+        </div>
+
         {visitors && (
           <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6 mt-4">
             <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Tren pengunjung 7 hari</h2>
