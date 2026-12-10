@@ -205,7 +205,7 @@ function _createProduct_(params) {
   var sheet = _ensureSheet_('Products', PRODUCTS_HEADERS);
   var data = _validateProductParams_(params);
   var id = String(params.id || '').trim() ||
-    'p_' + Utilities.getUUID().replace(/-/g, '').slice(0, 10);
+    'p_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
 
   if (_findRow_(sheet, id) !== -1) throw new Error('ID produk sudah ada: ' + id);
 

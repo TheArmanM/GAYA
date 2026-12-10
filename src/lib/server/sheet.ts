@@ -136,8 +136,11 @@ export async function sheetListProducts(options: { revalidate?: number } = {}): 
 }
 
 export async function sheetCreateProduct(input: ProductInput): Promise<Product> {
-  const data = await sheetAction("create", inputToParams(input));
-  return normalizeSheetProduct((data.product as RawRow) ?? {});
+  // ID dibuat di server dan dikirim ke Apps Script, supaya create tidak
+  // bergantung pada pembuatan ID di sisi Apps Script.
+  const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const data = await sheetAction("create", { id, ...inputToParams(input) });
+  return normalizeSheetProduct((data.product as RawRow) ?? { id });
 }
 
 export async function sheetUpdateProduct(id: string, input: ProductInput): Promise<Product> {
