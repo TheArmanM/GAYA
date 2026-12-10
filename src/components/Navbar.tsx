@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import {
-  Search,
-  UserRound,
-  ShoppingBag,
-  Menu,
-  X,
-} from "lucide-react";
+import { Menu, X } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 
 // Href anchor memakai path absolut ("/#products") agar tetap bekerja
@@ -62,30 +56,14 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-4">
-          <Link href="/#products" aria-label="Cari produk">
-            <Search size={21} strokeWidth={1.7} />
-          </Link>
-
-          <Link href="/tentang-kami" aria-label="Tentang kami">
-            <UserRound size={21} strokeWidth={1.7} />
-          </Link>
-
-          <Link href="/#products" className="relative" aria-label="Produk pilihan">
-            <ShoppingBag size={22} strokeWidth={1.7} />
-            <span className="absolute -top-2 -right-2 bg-[#6E3447] text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
-              0
-            </span>
-          </Link>
-
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden"
-            aria-label="Buka menu"
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[#3E1B28] transition hover:bg-[#E8C4C4]/40 lg:hidden"
+          aria-label="Buka menu"
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </nav>
 
       {menuOpen && (
