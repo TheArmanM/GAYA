@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Products & categories: public read, write hanya admin.
+// GANTI email di bawah dengan email user admin yang dibuat di
+// Firebase Console > Authentication > Users sebelum deploy rules ini.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ganti-dengan-email-admin@example.com';
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

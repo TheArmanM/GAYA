@@ -1,5 +1,5 @@
 export type Product = {
-  id: number;
+  id: string;
   name: string;
   price: number;
   originalPrice?: number;
@@ -10,9 +10,18 @@ export type Product = {
   affiliateUrl: string;
 };
 
-export const categories = [
+export type Category = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  image: string;
+  color: string;
+};
+
+export const categories: Category[] = [
   {
-    id: 1,
+    id: "1",
     name: "Women Dresses",
     slug: "dress",
     description: "120+ Items",
@@ -21,7 +30,7 @@ export const categories = [
     color: "#FFF0D9",
   },
   {
-    id: 2,
+    id: "2",
     name: "Tops & T-shirts",
     slug: "tops",
     description: "150+ Items",
@@ -30,7 +39,7 @@ export const categories = [
     color: "#FBE4E0",
   },
   {
-    id: 3,
+    id: "3",
     name: "Denim Wear",
     slug: "denim",
     description: "80+ Items",
@@ -39,7 +48,7 @@ export const categories = [
     color: "#E0EFE4",
   },
   {
-    id: 4,
+    id: "4",
     name: "Shoes & Footwear",
     slug: "shoes",
     description: "100+ Items",
@@ -48,7 +57,7 @@ export const categories = [
     color: "#FCE4E5",
   },
   {
-    id: 5,
+    id: "5",
     name: "Bags & Accessories",
     slug: "bags",
     description: "90+ Items",
@@ -60,7 +69,7 @@ export const categories = [
 
 export const products: Product[] = [
   {
-    id: 1,
+    id: "1",
     name: "Checked Overshirt",
     price: 49000,
     originalPrice: 75000,
@@ -72,7 +81,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-1",
   },
   {
-    id: 2,
+    id: "2",
     name: "Elegant Party Dress",
     price: 79000,
     originalPrice: 120000,
@@ -84,7 +93,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-2",
   },
   {
-    id: 3,
+    id: "3",
     name: "Classic Cropped Blazer",
     price: 59000,
     originalPrice: 99000,
@@ -96,7 +105,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-3",
   },
   {
-    id: 4,
+    id: "4",
     name: "Floral Midi Skirt",
     price: 45000,
     originalPrice: 85000,
@@ -108,7 +117,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-4",
   },
   {
-    id: 5,
+    id: "5",
     name: "Casual Denim Jacket",
     price: 89000,
     originalPrice: 130000,
@@ -120,7 +129,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-5",
   },
   {
-    id: 6,
+    id: "6",
     name: "Minimalist Sneakers",
     price: 115000,
     originalPrice: 150000,
@@ -132,7 +141,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-6",
   },
   {
-    id: 7,
+    id: "7",
     name: "Classic Brown Handbag",
     price: 99000,
     originalPrice: 145000,
@@ -144,7 +153,7 @@ export const products: Product[] = [
     affiliateUrl: "https://example.com/ganti-link-affiliate-7",
   },
   {
-    id: 8,
+    id: "8",
     name: "Elegant Summer Dress",
     price: 69000,
     originalPrice: 95000,

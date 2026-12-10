@@ -1,16 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { products, categories } from "@/data/products";
+import {
+  categories as fallbackCategories,
+  products as fallbackProducts,
+} from "@/data/products";
+import { fetchCategories, fetchProducts } from "@/lib/products";
 import ProductCard from "./ProductCard";
 
 export default function ProductSection() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  const [productList, setProductList] = useState(fallbackProducts);
+  const [categoryList, setCategoryList] = useState(fallbackCategories);
+
+  useEffect(() => {
+    let active = true;
+    fetchProducts().then((items) => {
+      if (active) setProductList(items);
+    });
+    fetchCategories().then((items) => {
+      if (active) setCategoryList(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
+    return productList.filter((product) => {
       const matchSearch = product.name
         .toLowerCase()
         .includes(search.toLowerCase());
@@ -21,7 +40,7 @@ export default function ProductSection() {
 
       return matchSearch && matchCategory;
     });
-  }, [search, activeCategory]);
+  }, [search, activeCategory, productList]);
 
   return (
     <section id="products" className="max-w-7xl mx-auto px-5 lg:px-8 py-12">
@@ -71,7 +90,7 @@ export default function ProductSection() {
           All Products
         </button>
 
-        {categories.map((category) => (
+        {categoryList.map((category) => (
           <button
             key={category.id}
             onClick={() => setActiveCategory(category.slug)}

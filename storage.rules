@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// File di path products/: public read, write hanya admin.
+// GANTI email di bawah dengan email user admin yang sama seperti firestore.rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ganti-dengan-email-admin@example.com';
+    }
+
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
