@@ -118,7 +118,7 @@ function BundleSection({
               alt={bundle.coverAlt}
               width={1000}
               height={750}
-              className="aspect-[4/3] w-full rounded-xl border border-gaya-blush bg-gaya-cream-light object-contain p-3 sm:p-5"
+              className="max-h-[420px] w-full rounded-xl object-contain"
             />
           )}
         </div>
