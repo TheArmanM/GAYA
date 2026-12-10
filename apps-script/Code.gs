@@ -42,7 +42,7 @@ function doGet(e) {
   try {
     var params = (e && e.parameter) || {};
     if (!_isTokenValid_(params.token)) {
-      return _json_({ ok: false, error: 'Token tidak valid.' }, 401);
+      return _json_({ ok: false, error: 'Token tidak valid.' });
     }
 
     var action = params.action || 'products';
@@ -60,23 +60,21 @@ function doGet(e) {
       case 'track':
         return _json_(_withLock_(function () { return _trackVisitor_(params); }));
       default:
-        return _json_({ ok: false, error: 'Aksi tidak dikenal: ' + action }, 400);
+        return _json_({ ok: false, error: 'Aksi tidak dikenal: ' + action });
     }
   } catch (err) {
-    return _json_({ ok: false, error: String(err && err.message ? err.message : err) }, 500);
+    return _json_({ ok: false, error: String(err && err.message ? err.message : err) });
   }
 }
 
 // ---------------------------------------------------------------- helpers
 
-function _json_(obj, status) {
-  var output = ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
+function _json_(obj) {
+  // TextOutput tidak mendukung HTTP status/headers custom — status selalu 200,
+  // error disampaikan lewat body ({ok:false,error}) yang sudah diperiksa server.
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
     ContentService.MimeType.JSON,
   );
-  // Apps Script tidak mendukung status HTTP custom pada TextOutput;
-  // kode status dikembalikan lewat header payload bila perlu diabaikan.
-  output.setHeaders({});
-  return output;
 }
 
 function _isTokenValid_(token) {
@@ -121,6 +119,7 @@ function _rowsAsObjects_(sheet, headers) {
 }
 
 function _findRow_(sheet, id) {
+  if (sheet.getLastRow() < 2) return -1;
   var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
   for (var i = 0; i < values.length; i++) {
     if (String(values[i][0]) === String(id)) return i + 2; // 1-based, header is row 1
