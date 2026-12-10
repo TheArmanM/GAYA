@@ -85,7 +85,7 @@ export default function Hero() {
 
             <img
               src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1000&h=1200&fit=crop"
-              alt="ChicWove Fashion Collection"
+              alt="GAYA Fashion Collection"
               className="relative z-10 w-full h-[500px] sm:h-[580px] object-cover object-top rounded-t-[45%] rounded-b-3xl"
             />
 

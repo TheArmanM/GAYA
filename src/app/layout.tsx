@@ -5,13 +5,13 @@ import VisitorTracker from "@/components/VisitorTracker";
 
 export const metadata: Metadata = {
   title: {
-    default: "ChicWove | Wear Your Confidence",
-    template: "%s | ChicWove",
+    default: "GAYA | Wear Your Confidence",
+    template: "%s | GAYA",
   },
   description:
-    "Discover your everyday style. Temukan koleksi fashion dan produk pilihan dari berbagai marketplace melalui ChicWove.",
+    "Discover your everyday style. Temukan koleksi fashion dan produk pilihan dari berbagai marketplace melalui GAYA.",
   keywords: [
-    "ChicWove",
+    "GAYA",
     "fashion wanita",
     "affiliate fashion",
     "produk fashion",

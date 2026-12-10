@@ -131,7 +131,7 @@ export default function ProductModal({ product, onClose }: Props) {
 
           <p className="mt-4 text-sm leading-relaxed text-gray-600">
             {product.name} — pilihan {categoryName.toLowerCase()} dari{" "}
-            {product.marketplace} yang dikurasi ChicWove. Klik tombol beli
+            {product.marketplace} yang dikurasi GAYA. Klik tombol beli
             untuk melihat harga final, stok, pilihan ukuran/warna, dan
             ulasan pembeli langsung di marketplace.
           </p>
@@ -147,7 +147,7 @@ export default function ProductModal({ product, onClose }: Props) {
               Beli Sekarang di {product.marketplace}
             </a>
             <p className="mt-3 text-center text-[11px] leading-relaxed text-gray-400">
-              Harga &amp; ketersediaan ditentukan marketplace. ChicWove bisa
+              Harga &amp; ketersediaan ditentukan marketplace. GAYA bisa
               menerima komisi dari pembelian melalui tautan ini.
             </p>
           </div>

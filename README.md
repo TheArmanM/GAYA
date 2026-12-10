@@ -38,7 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Web ini adalah etalase produk affiliate: pengunjung **tidak perlu akun** — alurnya masuk web, memilih produk, lalu klik tombol beli yang mengarahkan ke Shopee/TikTok/Lynk.id/Clicky. Tidak ada registrasi atau login publik di aplikasi. Login admin ada di `/admin/login` (tidak ditautkan dari navbar).
 
-**Sumber data produk adalah Google Sheet** (tab `Products`), diakses lewat Apps Script Web App. Dashboard admin menampilkan jumlah produk, pengunjung unik per hari (grafik garis 7 hari), dan tabel produk dengan fitur CRUD (tambah/edit/hapus) yang tersimpan ke Sheet. Form tambah produk berupa popup berisi nama, harga, kategori, direct ke (Shopee/TikTok/Lynk.id/Clicky), **upload 3–4 gambar ke Google Drive** (folder `ChicWove Products` lewat Apps Script; gambar dikompres otomatis di browser), dan link affiliate; URL gambar hasil upload disimpan di kolom `images` (JSON) pada Sheet.
+**Sumber data produk adalah Google Sheet** (tab `Products`), diakses lewat Apps Script Web App. Dashboard admin menampilkan jumlah produk, pengunjung unik per hari (grafik garis 7 hari), dan tabel produk dengan fitur CRUD (tambah/edit/hapus) yang tersimpan ke Sheet. Form tambah produk berupa popup berisi nama, harga, kategori, direct ke (Shopee/TikTok/Lynk.id/Clicky), **upload 3–4 gambar ke Google Drive** (folder `GAYA Products` lewat Apps Script; gambar dikompres otomatis di browser), dan link affiliate; URL gambar hasil upload disimpan di kolom `images` (JSON) pada Sheet.
 
 Penyiapan sekali saja:
 

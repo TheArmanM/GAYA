@@ -30,7 +30,7 @@ export default function Navbar() {
           <span className="text-3xl text-[#d76e6b]">✿</span>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">
-              Chic<span className="text-[#d76e6b]">Wove</span>
+              GA<span className="text-[#d76e6b]">YA</span>
             </h1>
             <p className="text-[10px] tracking-wide text-gray-500">
               Wear Your Confidence

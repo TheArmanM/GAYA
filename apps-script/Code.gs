@@ -1,5 +1,5 @@
 /**
- * Backend Google Sheet untuk ChicWove (etalase affiliate).
+ * Backend Google Sheet untuk GAYA (etalase affiliate).
  *
  * Cara pakai (sekali saja, oleh pemilik Sheet):
  * 1. Buat Google Sheet baru dengan dua tab: "Products" dan "Pengunjung"
@@ -15,7 +15,7 @@
  * Aksi GET (parameter query): products, visitors, create, update,
  * delete, track. Upload gambar memakai POST JSON (action "upload")
  * yang menyimpan file ke Google Drive lewat DriveApp — folder
- * "ChicWove Products" (Script Property DRIVE_FOLDER_ID opsional;
+ * "GAYA Products" (Script Property DRIVE_FOLDER_ID opsional;
  * folder dibuat otomatis bila belum ada). Setiap request wajib
  * token yang benar.
  */
@@ -93,7 +93,7 @@ function doPost(e) {
   }
 }
 
-var DRIVE_FOLDER_NAME = 'ChicWove Products';
+var DRIVE_FOLDER_NAME = 'GAYA Products';
 
 function _getUploadFolder_() {
   var props = PropertiesService.getScriptProperties();
