@@ -25,8 +25,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { auth, storage } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import {
   categories,
   DESTINATIONS,
@@ -79,6 +78,43 @@ function linkHost(url: string): string {
   } catch {
     return url.length > 28 ? `${url.slice(0, 28)}...` : url;
   }
+}
+
+// Kompres gambar sebelum upload ke Google Drive (lewat Apps Script):
+// sisi terpanjang maks 1200px, JPEG kualitas 0.82. Latar putih untuk
+// PNG transparan. Hasil dikirim sebagai base64 ke /api/admin/upload.
+async function compressImageToJpeg(file: File): Promise<{ blob: Blob; name: string }> {
+  const bitmap = await createImageBitmap(file);
+  const maxSide = 1200;
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Browser tidak mendukung kompresi gambar.");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.82),
+  );
+  if (!blob) throw new Error("Gagal mengompres gambar.");
+  const base = file.name.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-") || "image";
+  return { blob, name: `${base}.jpg` };
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? "");
+      const comma = result.indexOf(",");
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("Gagal membaca gambar."));
+    reader.readAsDataURL(blob);
+  });
 }
 
 type AdminFetch = (
@@ -338,19 +374,17 @@ export default function AdminDashboardPage() {
   }
 
   async function uploadSelectedFiles(): Promise<string[]> {
-    if (!selectedFiles.length) return [];
-    if (!storage) {
-      throw new Error("Firebase Storage belum dikonfigurasi (periksa env NEXT_PUBLIC_FIREBASE_*).");
-    }
-    const storageInstance = storage;
     return Promise.all(
       selectedFiles.map(async ({ file }) => {
-        const safeName = file.name.replace(/[^\w.-]+/g, "-");
-        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
-        const snapshot = await uploadBytes(ref(storageInstance, path), file, {
-          contentType: file.type || undefined,
+        const { blob, name } = await compressImageToJpeg(file);
+        const dataBase64 = await blobToBase64(blob);
+        const data = await adminFetch("/api/admin/upload", {
+          method: "POST",
+          body: JSON.stringify({ name, mimeType: "image/jpeg", dataBase64 }),
         });
-        return getDownloadURL(snapshot.ref);
+        const url = String(data?.url ?? "");
+        if (!url) throw new Error("Upload ke Google Drive gagal: URL gambar tidak diterima.");
+        return url;
       }),
     );
   }
@@ -403,11 +437,7 @@ export default function AdminDashboardPage() {
       await loadData();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menyimpan produk.";
-      setError(
-        message.includes("Firebase Storage")
-          ? "Upload gambar gagal. Pastikan Firebase Storage sudah diaktifkan di Firebase Console dan storage.rules sudah ter-publish."
-          : message,
-      );
+      setError(message);
     } finally {
       setSaving(false);
     }

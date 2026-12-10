@@ -12,9 +12,12 @@
  * 4. Deploy > New deployment > Web app: Execute as "Me", Who has access
  *    "Anyone". Salin URL /exec ke env GOOGLE_SHEET_WEBAPP_URL.
  *
- * Semua aksi memakai HTTP GET dengan parameter (Apps Script tidak
- * menangani redirect POST dengan baik). Aksi: products, visitors,
- * create, update, delete, track. Setiap request wajib token yang benar.
+ * Aksi GET (parameter query): products, visitors, create, update,
+ * delete, track. Upload gambar memakai POST JSON (action "upload")
+ * yang menyimpan file ke Google Drive lewat DriveApp — folder
+ * "ChicWove Products" (Script Property DRIVE_FOLDER_ID opsional;
+ * folder dibuat otomatis bila belum ada). Setiap request wajib
+ * token yang benar.
  */
 
 var PRODUCTS_HEADERS = [
@@ -69,6 +72,67 @@ function doGet(e) {
 }
 
 // ---------------------------------------------------------------- helpers
+
+// ---------------------------------------------------------------- uploads (Google Drive)
+
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    }
+    if (!_isTokenValid_(body.token)) {
+      return _json_({ ok: false, error: 'Token tidak valid.' });
+    }
+    if (body.action === 'upload') {
+      return _json_(_uploadImage_(body));
+    }
+    return _json_({ ok: false, error: 'Aksi POST tidak dikenal: ' + (body.action || '') });
+  } catch (err) {
+    return _json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+var DRIVE_FOLDER_NAME = 'ChicWove Products';
+
+function _getUploadFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var folderId = props.getProperty('DRIVE_FOLDER_ID');
+  if (folderId) {
+    try {
+      return DriveApp.getFolderById(folderId);
+    } catch (e) {
+      // ID di property tidak valid lagi — cari/buat ulang di bawah.
+    }
+  }
+  var folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_FOLDER_NAME);
+  props.setProperty('DRIVE_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function _uploadImage_(body) {
+  var dataBase64 = String(body.dataBase64 || '').trim();
+  if (!dataBase64) throw new Error('dataBase64 wajib diisi.');
+  var mimeType = String(body.mimeType || 'image/jpeg');
+  if (mimeType.indexOf('image/') !== 0) {
+    throw new Error('Hanya file gambar yang diizinkan.');
+  }
+  var bytes = Utilities.base64Decode(dataBase64);
+  if (bytes.length === 0) throw new Error('Data gambar kosong.');
+  if (bytes.length > 3 * 1024 * 1024) {
+    throw new Error('Gambar terlalu besar (maks 3MB setelah kompresi).');
+  }
+  var name = String(body.name || 'image.jpg').replace(/[^\w.\-]+/g, '-');
+  var blob = Utilities.newBlob(bytes, mimeType, name);
+  var file = _getUploadFolder_().createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEWER);
+  return {
+    ok: true,
+    fileId: file.getId(),
+    url: 'https://lh3.googleusercontent.com/d/' + file.getId(),
+  };
+}
 
 function _json_(obj) {
   // TextOutput tidak mendukung HTTP status/headers custom — status selalu 200,

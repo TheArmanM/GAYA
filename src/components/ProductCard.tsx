@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Product } from "@/data/products";
+import { sizedImageUrl } from "@/lib/images";
 import { ExternalLink } from "lucide-react";
 
 type Props = {
@@ -23,7 +24,7 @@ export default function ProductCard({ product }: Props) {
         )}
 
         <img
-          src={activeImage}
+          src={sizedImageUrl(activeImage, 800)}
           alt={product.name}
           className="w-full aspect-[4/5] object-cover group-hover:scale-105 transition duration-500"
         />
@@ -46,7 +47,7 @@ export default function ProductCard({ product }: Props) {
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt="" className="w-full h-full object-cover" />
+              <img src={sizedImageUrl(url, 200)} alt="" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>

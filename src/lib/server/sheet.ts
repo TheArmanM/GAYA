@@ -215,6 +215,48 @@ export async function sheetTrackVisitor(visitorId: string, path: string): Promis
 }
 
 /**
+ * Upload gambar produk ke Google Drive lewat Apps Script (doPost).
+ * Mengembalikan URL publik lh3.googleusercontent.com/d/<fileId>.
+ */
+export async function sheetUploadImage(input: {
+  name: string;
+  mimeType: string;
+  dataBase64: string;
+}): Promise<{ url: string; fileId: string }> {
+  if (!isSheetConfigured) {
+    throw new Error(
+      "Google Sheet belum dikonfigurasi. Isi GOOGLE_SHEET_WEBAPP_URL dan GOOGLE_SHEET_TOKEN di env server.",
+    );
+  }
+
+  const res = await fetch(SHEET_URL!, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "upload",
+      token: SHEET_TOKEN,
+      name: input.name,
+      mimeType: input.mimeType,
+      dataBase64: input.dataBase64,
+    }),
+    cache: "no-store",
+    redirect: "follow",
+  });
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok || !data?.ok) {
+    throw new Error(
+      String(
+        data?.error ??
+          "Apps Script belum mendukung upload gambar (respons bukan JSON). Deploy ulang apps-script/Code.gs terbaru, lalu coba lagi.",
+      ),
+    );
+  }
+  const url = String(data.url ?? "");
+  if (!url) throw new Error("Upload Drive tidak mengembalikan URL gambar.");
+  return { url, fileId: String(data.fileId ?? "") };
+}
+
+/**
  * Produk untuk etalase publik: dari Google Sheet (cache 60 detik),
  * dengan fallback ke data statis selama Sheet belum terisi/terkonfigurasi.
  */
