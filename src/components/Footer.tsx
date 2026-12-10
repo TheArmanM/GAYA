@@ -86,17 +86,17 @@ export default async function Footer() {
               <Link href="#home">Home</Link>
               <Link href="#products">Shop</Link>
               <Link href="#deals">Deals</Link>
-              <Link href="#categories">Categories</Link>
+              <Link href="#categories">Kategori</Link>
             </div>
           </div>
 
           <div>
-            <h3 className="font-bold mb-5">Categories</h3>
+            <h3 className="font-bold mb-5">Kategori</h3>
             <div className="flex flex-col gap-3 text-sm text-gray-600">
-              <Link href="#products">Women Dresses</Link>
-              <Link href="#products">Tops & T-shirts</Link>
-              <Link href="#products">Shoes & Footwear</Link>
-              <Link href="#products">Bags & Accessories</Link>
+              <Link href="#products">Pakaian Wanita</Link>
+              <Link href="#products">Pakaian Pria</Link>
+              <Link href="#products">Sepatu Wanita</Link>
+              <Link href="#products">Tas Wanita</Link>
             </div>
           </div>
 

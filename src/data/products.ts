@@ -55,48 +55,107 @@ export type Category = {
 export const categories: Category[] = [
   {
     id: "1",
-    name: "Women Dresses",
-    slug: "dress",
-
+    name: "Pakaian Wanita",
+    slug: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500",
     color: "#FFF0D9",
   },
   {
     id: "2",
-    name: "Tops & T-shirts",
-    slug: "tops",
-
+    name: "Pakaian Pria",
+    slug: "pakaian-pria",
     image:
-      "https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=500",
-    color: "#FBE4E0",
+      "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=500",
+    color: "#E3EDF7",
   },
   {
     id: "3",
-    name: "Denim Wear",
-    slug: "denim",
-
-    image:
-      "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=500",
-    color: "#E0EFE4",
-  },
-  {
-    id: "4",
-    name: "Shoes & Footwear",
-    slug: "shoes",
-
+    name: "Sepatu Wanita",
+    slug: "sepatu-wanita",
     image:
       "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500",
     color: "#FCE4E5",
   },
   {
+    id: "4",
+    name: "Sepatu Pria",
+    slug: "sepatu-pria",
+    image:
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500",
+    color: "#E0E7F5",
+  },
+  {
     id: "5",
-    name: "Bags & Accessories",
-    slug: "bags",
-
+    name: "Tas Wanita",
+    slug: "tas-wanita",
     image:
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500",
     color: "#F1E4EF",
+  },
+  {
+    id: "6",
+    name: "Tas Pria",
+    slug: "tas-pria",
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500",
+    color: "#E8EFE6",
+  },
+  {
+    id: "7",
+    name: "Fashion Muslim",
+    slug: "fashion-muslim",
+    image:
+      "https://images.unsplash.com/photo-1445205170230-053b83016050?w=500",
+    color: "#E9F2E4",
+  },
+  {
+    id: "8",
+    name: "Fashion Bayi & Anak",
+    slug: "fashion-bayi-anak",
+    image:
+      "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=500",
+    color: "#FDEBD7",
+  },
+  {
+    id: "9",
+    name: "Aksesoris Fashion",
+    slug: "aksesoris-fashion",
+    image:
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500",
+    color: "#F3E8EE",
+  },
+  {
+    id: "10",
+    name: "Jam Tangan",
+    slug: "jam-tangan",
+    image:
+      "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=500",
+    color: "#ECE7DC",
+  },
+  {
+    id: "11",
+    name: "Perawatan & Kecantikan",
+    slug: "perawatan-kecantikan",
+    image:
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=500",
+    color: "#FBE7EF",
+  },
+  {
+    id: "12",
+    name: "Ibu & Bayi",
+    slug: "ibu-bayi",
+    image:
+      "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=500",
+    color: "#E4F3F0",
+  },
+  {
+    id: "13",
+    name: "Olahraga & Outdoor",
+    slug: "olahraga-outdoor",
+    image:
+      "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=500",
+    color: "#DDEEE6",
   },
 ];
 
@@ -106,7 +165,7 @@ export const products: Product[] = [
     name: "Checked Overshirt",
     price: 49000,
     originalPrice: 75000,
-    category: "tops",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600",
     images: ["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600"],
@@ -120,7 +179,7 @@ export const products: Product[] = [
     name: "Elegant Party Dress",
     price: 79000,
     originalPrice: 120000,
-    category: "dress",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600",
     images: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600"],
@@ -134,7 +193,7 @@ export const products: Product[] = [
     name: "Classic Cropped Blazer",
     price: 59000,
     originalPrice: 99000,
-    category: "tops",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600",
     images: ["https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600"],
@@ -148,7 +207,7 @@ export const products: Product[] = [
     name: "Floral Midi Skirt",
     price: 45000,
     originalPrice: 85000,
-    category: "dress",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600",
     images: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600"],
@@ -162,7 +221,7 @@ export const products: Product[] = [
     name: "Casual Denim Jacket",
     price: 89000,
     originalPrice: 130000,
-    category: "denim",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600",
     images: ["https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600"],
@@ -176,7 +235,7 @@ export const products: Product[] = [
     name: "Minimalist Sneakers",
     price: 115000,
     originalPrice: 150000,
-    category: "shoes",
+    category: "sepatu-wanita",
     image:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
     images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"],
@@ -190,7 +249,7 @@ export const products: Product[] = [
     name: "Classic Brown Handbag",
     price: 99000,
     originalPrice: 145000,
-    category: "bags",
+    category: "tas-wanita",
     image:
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",
     images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600"],
@@ -204,7 +263,7 @@ export const products: Product[] = [
     name: "Elegant Summer Dress",
     price: 69000,
     originalPrice: 95000,
-    category: "dress",
+    category: "pakaian-wanita",
     image:
       "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
     images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600"],
