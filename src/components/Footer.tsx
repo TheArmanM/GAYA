@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Mail, Heart } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 async function getCurrentYear() {
   "use cache";
@@ -56,8 +57,8 @@ export default async function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 
           <div>
-            <Link href="/#home" className="text-2xl font-bold">
-              GA<span className="text-[#d76e6b]">YA</span>
+            <Link href="/#home" aria-label="GAYA — Beranda">
+              <BrandLogo variant="utama" className="h-16 w-auto" />
             </Link>
 
             <p className="text-sm text-gray-600 mt-4 leading-relaxed max-w-xs">

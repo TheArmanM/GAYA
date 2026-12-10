@@ -10,6 +10,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 // Href anchor memakai path absolut ("/#products") agar tetap bekerja
 // dari halaman lain (/tentang-kami, /blog), bukan hanya di homepage.
@@ -37,16 +38,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-[#fffaf5]/95 backdrop-blur-md">
       <nav className="max-w-7xl mx-auto px-5 lg:px-8 h-20 flex items-center justify-between">
 
-        <Link href="/#home" className="flex items-center gap-2">
-          <span className="text-3xl text-[#d76e6b]">✿</span>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              GA<span className="text-[#d76e6b]">YA</span>
-            </h1>
-            <p className="text-[10px] tracking-wide text-gray-500">
-              Wear Your Confidence
-            </p>
-          </div>
+        <Link href="/#home" aria-label="GAYA — Beranda" className="flex items-center shrink-0">
+          <BrandLogo variant="utama" className="h-12 w-auto sm:h-14" />
         </Link>
 
         <div className="hidden lg:flex items-center gap-8">

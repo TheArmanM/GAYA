@@ -6,14 +6,14 @@ import VisitorTracker from "@/components/VisitorTracker";
 
 const jost = Jost({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--jost",
   display: "swap",
 });
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   variable: "--cormorant",
   display: "swap",
 });
@@ -23,7 +23,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "GAYA | Wear Your Confidence",
+    default: "GAYA | Style & Beauty",
     template: "%s | GAYA",
   },
   description:
