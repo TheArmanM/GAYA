@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Product } from "@/data/products";
 import { sizedImageUrl } from "@/lib/images";
 import { ExternalLink } from "lucide-react";
+import ProductModal from "./ProductModal";
 
 type Props = {
   product: Product;
@@ -12,11 +13,18 @@ type Props = {
 export default function ProductCard({ product }: Props) {
   const images = product.images?.length ? product.images : product.image ? [product.image] : [];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
   const activeImage = images[activeIndex] ?? product.image;
   return (
     <article className="group bg-white border border-[#f0e8e2] rounded-2xl overflow-hidden hover:shadow-xl transition duration-300">
 
-      <div className="relative bg-[#f8eee9] overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setModalOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={`Lihat detail ${product.name}`}
+        className="relative block w-full cursor-pointer overflow-hidden bg-[#f8eee9] text-left"
+      >
         {product.badge && (
           <span className="absolute top-3 left-3 z-10 bg-[#e65b55] text-white text-[10px] font-bold px-3 py-1 rounded-full">
             {product.badge}
@@ -32,7 +40,7 @@ export default function ProductCard({ product }: Props) {
         <span className="absolute bottom-3 right-3 bg-white/90 text-gray-700 text-[10px] px-3 py-1 rounded-full">
           {product.marketplace}
         </span>
-      </div>
+      </button>
 
       {images.length > 1 && (
         <div className="flex gap-2 px-3 pt-3">
@@ -54,7 +62,11 @@ export default function ProductCard({ product }: Props) {
       )}
 
       <div className="p-3 sm:p-4">
-        <h3 className="font-semibold text-sm text-[#292522] line-clamp-1">
+        <h3
+          onClick={() => setModalOpen(true)}
+          title="Lihat detail produk"
+          className="cursor-pointer font-semibold text-sm text-[#292522] line-clamp-1 transition hover:text-[#c83d42]"
+        >
           {product.name}
         </h3>
 
@@ -80,6 +92,10 @@ export default function ProductCard({ product }: Props) {
           Beli Sekarang
         </a>
       </div>
+
+      {modalOpen && (
+        <ProductModal product={product} onClose={() => setModalOpen(false)} />
+      )}
     </article>
   );
 }
