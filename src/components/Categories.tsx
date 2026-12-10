@@ -1,23 +1,8 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { categories as fallbackCategories } from "@/data/products";
-import { fetchCategories } from "@/lib/products";
+import { categories } from "@/data/products";
 import { ArrowRight } from "lucide-react";
 
 export default function Categories() {
-  const [categoryList, setCategoryList] = useState(fallbackCategories);
-
-  useEffect(() => {
-    let active = true;
-    fetchCategories().then((items) => {
-      if (active) setCategoryList(items);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
   return (
     <section id="categories" className="max-w-7xl mx-auto px-5 lg:px-8 py-14">
       <div className="flex justify-between items-center mb-7">
@@ -39,7 +24,7 @@ export default function Categories() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        {categoryList.map((category) => (
+        {categories.map((category) => (
           <Link
             href="#products"
             key={category.id}

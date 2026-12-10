@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import FirebaseAnalytics from "@/components/FirebaseAnalytics";
+import VisitorTracker from "@/components/VisitorTracker";
 
 export const metadata: Metadata = {
   title: {
@@ -27,6 +28,7 @@ export default function RootLayout({
     <html lang="id">
       <body>
         <FirebaseAnalytics />
+        <VisitorTracker />
         {children}
       </body>
     </html>

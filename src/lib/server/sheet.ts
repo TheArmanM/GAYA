@@ -1,0 +1,191 @@
+import {
+  destinationFromMarketplace,
+  getDestinationLabel,
+  isDestination,
+  products as fallbackProducts,
+  type Destination,
+  type Product,
+} from "@/data/products";
+
+// FILE SERVER-ONLY: hanya boleh diimpor dari Route Handler / Server
+// Component. Berisi token Google Sheet — jangan pernah impor dari
+// Client Component ("use client").
+
+const SHEET_URL = process.env.GOOGLE_SHEET_WEBAPP_URL;
+const SHEET_TOKEN = process.env.GOOGLE_SHEET_TOKEN;
+
+export const isSheetConfigured = Boolean(SHEET_URL && SHEET_TOKEN);
+
+export type ProductInput = {
+  name: string;
+  price: number;
+  originalPrice?: number;
+  category: string;
+  image: string;
+  badge?: string;
+  destination: Destination;
+  affiliateUrl: string;
+};
+
+type RawRow = Record<string, unknown>;
+
+function toNumber(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function normalizeSheetProduct(row: RawRow): Product {
+  const destination = isDestination(row.destination)
+    ? row.destination
+    : destinationFromMarketplace(String(row.marketplace ?? row.destination ?? ""));
+  const originalPrice =
+    row.originalPrice == null || row.originalPrice === ""
+      ? undefined
+      : toNumber(row.originalPrice);
+  return {
+    id: String(row.id ?? ""),
+    name: String(row.name ?? ""),
+    price: toNumber(row.price),
+    originalPrice: originalPrice || undefined,
+    category: String(row.category ?? ""),
+    image: String(row.image ?? ""),
+    badge: row.badge ? String(row.badge) : undefined,
+    marketplace: getDestinationLabel(destination),
+    destination,
+    affiliateUrl: String(row.affiliateUrl ?? "#"),
+  };
+}
+
+export function parseProductInput(body: unknown): ProductInput {
+  if (!body || typeof body !== "object") throw new Error("Body JSON tidak valid.");
+  const b = body as Record<string, unknown>;
+
+  const name = String(b.name ?? "").trim();
+  const image = String(b.image ?? "").trim();
+  const affiliateUrl = String(b.affiliateUrl ?? "").trim();
+  const price = toNumber(b.price);
+  const originalPriceRaw = b.originalPrice;
+  const originalPrice =
+    originalPriceRaw == null || originalPriceRaw === ""
+      ? undefined
+      : toNumber(originalPriceRaw);
+
+  if (!name) throw new Error("Nama produk wajib diisi.");
+  if (!image) throw new Error("URL gambar wajib diisi.");
+  if (!affiliateUrl) throw new Error("Link affiliate wajib diisi.");
+  if (!isDestination(b.destination)) {
+    throw new Error("Destinasi harus Shopee, TikTok, Lynk.id, atau Clicky.");
+  }
+  if (price < 0) throw new Error("Harga tidak valid.");
+  if (originalPrice !== undefined && originalPrice < 0) {
+    throw new Error("Harga coret tidak valid.");
+  }
+
+  return {
+    name,
+    price,
+    originalPrice,
+    category: String(b.category ?? "").trim(),
+    image,
+    badge: b.badge ? String(b.badge).trim() : undefined,
+    destination: b.destination,
+    affiliateUrl,
+  };
+}
+
+async function sheetAction(
+  action: string,
+  params: Record<string, string> = {},
+  options: { revalidate?: number } = {},
+): Promise<Record<string, unknown>> {
+  if (!isSheetConfigured) {
+    throw new Error(
+      "Google Sheet belum dikonfigurasi. Isi GOOGLE_SHEET_WEBAPP_URL dan GOOGLE_SHEET_TOKEN di env server.",
+    );
+  }
+
+  const qs = new URLSearchParams({ action, token: SHEET_TOKEN!, ...params });
+  const res = await fetch(`${SHEET_URL}?${qs.toString()}`, {
+    cache: options.revalidate ? undefined : "no-store",
+    next: options.revalidate ? { revalidate: options.revalidate } : undefined,
+  });
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok || !data?.ok) {
+    throw new Error(String(data?.error ?? `Google Sheet error HTTP ${res.status}`));
+  }
+  return data;
+}
+
+function inputToParams(input: ProductInput): Record<string, string> {
+  return {
+    name: input.name,
+    price: String(input.price),
+    originalPrice: input.originalPrice == null ? "" : String(input.originalPrice),
+    category: input.category,
+    image: input.image,
+    badge: input.badge ?? "",
+    destination: input.destination,
+    affiliateUrl: input.affiliateUrl,
+  };
+}
+
+export async function sheetListProducts(options: { revalidate?: number } = {}): Promise<Product[]> {
+  const data = await sheetAction("products", {}, options);
+  const rows = (data.products as RawRow[] | undefined) ?? [];
+  return rows.map(normalizeSheetProduct).filter((p) => p.id && p.name && p.image);
+}
+
+export async function sheetCreateProduct(input: ProductInput): Promise<Product> {
+  const data = await sheetAction("create", inputToParams(input));
+  return normalizeSheetProduct((data.product as RawRow) ?? {});
+}
+
+export async function sheetUpdateProduct(id: string, input: ProductInput): Promise<Product> {
+  const data = await sheetAction("update", { id, ...inputToParams(input) });
+  return normalizeSheetProduct((data.product as RawRow) ?? {});
+}
+
+export async function sheetDeleteProduct(id: string): Promise<void> {
+  await sheetAction("delete", { id });
+}
+
+export type VisitorsSummary = {
+  today: number;
+  totalLast7Days: number;
+  days: { date: string; count: number }[];
+};
+
+export async function sheetVisitorsSummary(): Promise<VisitorsSummary> {
+  const data = await sheetAction("visitors");
+  const visitors = (data.visitors as VisitorsSummary | undefined) ?? {
+    today: 0,
+    totalLast7Days: 0,
+    days: [],
+  };
+  return {
+    today: toNumber(visitors.today),
+    totalLast7Days: toNumber(visitors.totalLast7Days),
+    days: (visitors.days ?? []).map((d) => ({
+      date: String(d.date),
+      count: toNumber(d.count),
+    })),
+  };
+}
+
+export async function sheetTrackVisitor(visitorId: string, path: string): Promise<void> {
+  await sheetAction("track", { visitorId, path });
+}
+
+/**
+ * Produk untuk etalase publik: dari Google Sheet (cache 60 detik),
+ * dengan fallback ke data statis selama Sheet belum terisi/terkonfigurasi.
+ */
+export async function getSiteProducts(): Promise<Product[]> {
+  if (!isSheetConfigured) return fallbackProducts;
+  try {
+    const products = await sheetListProducts({ revalidate: 60 });
+    return products.length ? products : fallbackProducts;
+  } catch {
+    return fallbackProducts;
+  }
+}

@@ -7,7 +7,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
 import { ADMIN_EMAIL, isAdminEmail } from "@/lib/admin";
 
@@ -25,6 +25,13 @@ function errorMessage(code: string): string {
       return "Koneksi jaringan gagal. Periksa internet kamu.";
     case "auth/operation-not-allowed":
       return "Login email/password belum diaktifkan di Firebase Console.";
+    case "auth/api-key-not-valid":
+    case "auth/invalid-api-key":
+      return "Konfigurasi Firebase tidak valid di domain ini. Periksa env NEXT_PUBLIC_FIREBASE_* dan restriction API key.";
+    case "auth/missing-email":
+      return "Email belum diisi.";
+    case "auth/missing-password":
+      return "Password belum diisi.";
     default:
       return "Gagal login. Coba lagi.";
   }
@@ -36,6 +43,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,6 +51,11 @@ export default function AdminLoginPage() {
 
     if (!auth || !isFirebaseConfigured) {
       setError("Firebase belum dikonfigurasi (periksa env NEXT_PUBLIC_FIREBASE_*).");
+      return;
+    }
+
+    if (!ADMIN_EMAIL) {
+      setError("Login admin belum dikonfigurasi (env NEXT_PUBLIC_ADMIN_EMAIL kosong).");
       return;
     }
 
@@ -103,7 +116,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={ADMIN_EMAIL}
+                placeholder="Email akun admin"
                 className="w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#df625e] transition"
               />
             </div>
@@ -123,14 +136,22 @@ export default function AdminLoginPage() {
               />
               <input
                 id="admin-password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password akun admin"
-                className="w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#df625e] transition"
+                className="w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-3 pl-11 pr-12 text-sm outline-none focus:border-[#df625e] transition"
               />
+              <button
+                type="button"
+                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
           </div>
 

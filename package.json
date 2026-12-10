@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:firebase": "node scripts/seed-firestore.mjs"
+    "seed:firebase": "node scripts/seed-firestore.mjs",
+    "seed:sheet": "node scripts/seed-sheet.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.0",

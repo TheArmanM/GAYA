@@ -1,24 +1,160 @@
 "use client";
 
-// Dashboard admin — route ini tidak ditautkan dari halaman publik.
-// Guard di sini hanya untuk tampilan; keamanan tulis data ditegakkan
-// oleh firestore.rules/storage.rules (hanya email admin yang boleh write).
+// Dashboard admin — route tidak ditautkan dari halaman publik.
+// Data produk diambil dari & disimpan ke Google Sheet lewat
+// API route server (/api/admin/*). Guard UI di sini hanya tampilan;
+// keamanan ditegakkan verifikasi token di server + rules.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { LayoutDashboard, LogOut, Package } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Copy,
+  ExternalLink,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { isAdminEmail } from "@/lib/admin";
-import { fetchCategories, fetchProducts } from "@/lib/products";
+import {
+  categories,
+  DESTINATIONS,
+  getDestinationLabel,
+  type Destination,
+  type Product,
+} from "@/data/products";
+
+type VisitorsSummary = {
+  today: number;
+  totalLast7Days: number;
+  days: { date: string; count: number }[];
+};
+
+type ProductForm = {
+  name: string;
+  price: string;
+  originalPrice: string;
+  category: string;
+  image: string;
+  badge: string;
+  destination: Destination;
+  affiliateUrl: string;
+};
+
+const emptyForm: ProductForm = {
+  name: "",
+  price: "",
+  originalPrice: "",
+  category: categories[0]?.slug ?? "",
+  image: "",
+  badge: "",
+  destination: "shopee",
+  affiliateUrl: "",
+};
+
+const DESTINATION_BADGE: Record<Destination, string> = {
+  shopee: "bg-orange-100 text-orange-700",
+  tiktok: "bg-gray-900 text-white",
+  "lynk.id": "bg-violet-100 text-violet-700",
+  clicky: "bg-sky-100 text-sky-700",
+};
+
+function formatPrice(price: number): string {
+  return `Rp${price.toLocaleString("id-ID")}`;
+}
+
+function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url.length > 28 ? `${url.slice(0, 28)}...` : url;
+  }
+}
+
+type AdminFetch = (
+  path: string,
+  init?: RequestInit,
+) => Promise<Record<string, unknown> | null>;
+
+async function fetchDashboardData(adminFetch: AdminFetch) {
+  let products: Product[] = [];
+  let productsError = "";
+  try {
+    const data = await adminFetch("/api/admin/products");
+    products = (data?.products as Product[] | undefined) ?? [];
+  } catch (err) {
+    productsError =
+      err instanceof Error ? err.message : "Gagal memuat produk dari Google Sheet.";
+  }
+
+  let visitors: VisitorsSummary | null = null;
+  try {
+    const data = await adminFetch("/api/admin/visitors");
+    visitors = (data?.visitors as VisitorsSummary | undefined) ?? null;
+  } catch {
+    visitors = null;
+  }
+
+  return { products, visitors, productsError };
+}
 
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
-  const [productCount, setProductCount] = useState<number | null>(null);
-  const [categoryCount, setCategoryCount] = useState<number | null>(null);
+
+  const [products, setProducts] = useState<Product[]>([]);
+  const [visitors, setVisitors] = useState<VisitorsSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [search, setSearch] = useState("");
+  const [destinationFilter, setDestinationFilter] = useState<"all" | Destination>("all");
+  const [copiedId, setCopiedId] = useState("");
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const adminFetch = useCallback(async (path: string, init: RequestInit = {}) => {
+    const currentUser = auth?.currentUser;
+    if (!currentUser) throw new Error("Sesi admin tidak ditemukan. Silakan login ulang.");
+    const token = await currentUser.getIdToken();
+    const res = await fetch(path, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...(init.headers ?? {}),
+      },
+    });
+    const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!res.ok) {
+      throw new Error(String(data?.error ?? `Request gagal (HTTP ${res.status})`));
+    }
+    return data;
+  }, []);
+
+  const loadData = useCallback(async () => {
+    const result = await fetchDashboardData(adminFetch);
+    setProducts(result.products);
+    setVisitors(result.visitors);
+    if (result.productsError) setError(result.productsError);
+    setLoading(false);
+  }, [adminFetch]);
 
   useEffect(() => {
     if (!auth) {
@@ -43,21 +179,130 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    fetchProducts().then((items) => {
-      if (active) setProductCount(items.length);
-    });
-    fetchCategories().then((items) => {
-      if (active) setCategoryCount(items.length);
-    });
+    void (async () => {
+      const result = await fetchDashboardData(adminFetch);
+      if (!active) return;
+      setProducts(result.products);
+      setVisitors(result.visitors);
+      if (result.productsError) setError(result.productsError);
+      setLoading(false);
+    })();
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, adminFetch]);
+
+  const filteredProducts = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchSearch =
+        !keyword ||
+        product.name.toLowerCase().includes(keyword) ||
+        product.category.toLowerCase().includes(keyword) ||
+        product.affiliateUrl.toLowerCase().includes(keyword);
+      const matchDestination =
+        destinationFilter === "all" || product.destination === destinationFilter;
+      return matchSearch && matchDestination;
+    });
+  }, [products, search, destinationFilter]);
+
+  const maxDayCount = visitors?.days.reduce((max, d) => Math.max(max, d.count), 0) ?? 0;
+
+  function openCreateForm() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFormOpen(true);
+    setSuccess("");
+    setError("");
+  }
+
+  function openEditForm(product: Product) {
+    setEditingId(product.id);
+    setForm({
+      name: product.name,
+      price: String(product.price),
+      originalPrice: product.originalPrice ? String(product.originalPrice) : "",
+      category: product.category,
+      image: product.image,
+      badge: product.badge ?? "",
+      destination: product.destination,
+      affiliateUrl: product.affiliateUrl,
+    });
+    setFormOpen(true);
+    setSuccess("");
+    setError("");
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const payload = {
+        name: form.name.trim(),
+        price: Number(form.price),
+        originalPrice: form.originalPrice === "" ? undefined : Number(form.originalPrice),
+        category: form.category,
+        image: form.image.trim(),
+        badge: form.badge.trim() || undefined,
+        destination: form.destination,
+        affiliateUrl: form.affiliateUrl.trim(),
+      };
+      if (editingId) {
+        await adminFetch(`/api/admin/products/${editingId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        setSuccess("Produk berhasil diperbarui di Google Sheet.");
+      } else {
+        await adminFetch("/api/admin/products", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        setSuccess("Produk baru berhasil disimpan ke Google Sheet.");
+      }
+      setFormOpen(false);
+      setEditingId(null);
+      setForm(emptyForm);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan produk.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleting) return;
+    setDeleteLoading(true);
+    setError("");
+    try {
+      await adminFetch(`/api/admin/products/${deleting.id}`, { method: "DELETE" });
+      setSuccess(`Produk “${deleting.name}” dihapus dari Google Sheet.`);
+      setDeleting(null);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghapus produk.");
+    } finally {
+      setDeleteLoading(false);
+    }
+  }
 
   async function handleLogout() {
     if (auth) await signOut(auth);
     router.push("/admin/login");
     router.refresh();
+  }
+
+  async function copyLink(product: Product) {
+    try {
+      await navigator.clipboard.writeText(product.affiliateUrl);
+      setCopiedId(product.id);
+      window.setTimeout(() => setCopiedId(""), 1500);
+    } catch {
+      setError("Tidak bisa menyalin link di browser ini.");
+    }
   }
 
   if (checking) {
@@ -68,76 +313,290 @@ export default function AdminDashboardPage() {
     );
   }
 
+  const inputClass =
+    "w-full bg-[#fffaf5] border border-[#eee2db] rounded-xl py-2.5 px-3.5 text-sm outline-none focus:border-[#df625e] transition";
+  const labelClass =
+    "block text-xs font-semibold tracking-wide text-gray-600 uppercase mb-1.5";
+
   return (
     <main className="min-h-screen bg-[#fffaf5] px-5 py-10">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <LayoutDashboard size={24} className="text-[#d65a55]" />
               Dashboard Admin
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Masuk sebagai {user?.email}
-            </p>
+            <p className="text-sm text-gray-500 mt-1">Sesi admin aktif · data produk di Google Sheet</p>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-2 bg-white border border-[#eee2db] hover:border-[#df625e] text-sm font-semibold px-4 py-2.5 rounded-xl transition"
-          >
-            <LogOut size={16} />
-            Logout
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openCreateForm}
+              className="flex items-center gap-2 bg-[#e6504b] hover:bg-[#c83e3a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition"
+            >
+              <Plus size={16} />
+              Tambah Produk
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex items-center gap-2 bg-white border border-[#eee2db] hover:border-[#df625e] text-sm font-semibold px-4 py-2.5 rounded-xl transition"
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4 mt-8">
+        <div className="grid sm:grid-cols-3 gap-4 mt-8">
           <div className="bg-white border border-[#eee2db] rounded-2xl p-6">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
               <Package size={16} className="text-[#d65a55]" />
-              Produk
+              Jumlah Produk
             </p>
-            <p className="text-3xl font-bold mt-3">
-              {productCount ?? "..."}
-            </p>
-            <p className="text-xs text-gray-400 mt-2">
-              Dari Firestore (fallback ke data statis bila collection kosong).
-            </p>
+            <p className="text-3xl font-bold mt-3">{loading ? "..." : products.length}</p>
+            <p className="text-xs text-gray-400 mt-2">Dari Google Sheet (tab Products).</p>
           </div>
 
           <div className="bg-white border border-[#eee2db] rounded-2xl p-6">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
-              <LayoutDashboard size={16} className="text-[#d65a55]" />
-              Kategori
+              <Users size={16} className="text-[#d65a55]" />
+              Pengunjung Hari Ini
             </p>
-            <p className="text-3xl font-bold mt-3">
-              {categoryCount ?? "..."}
+            <p className="text-3xl font-bold mt-3">{visitors ? visitors.today : "—"}</p>
+            <p className="text-xs text-gray-400 mt-2">Unik per browser, hari ini (Asia/Jakarta).</p>
+          </div>
+
+          <div className="bg-white border border-[#eee2db] rounded-2xl p-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
+              <CalendarDays size={16} className="text-[#d65a55]" />
+              7 Hari Terakhir
             </p>
-            <p className="text-xs text-gray-400 mt-2">
-              Dari Firestore (fallback ke data statis bila collection kosong).
-            </p>
+            <p className="text-3xl font-bold mt-3">{visitors ? visitors.totalLast7Days : "—"}</p>
+            <p className="text-xs text-gray-400 mt-2">Total pengunjung unik 7 hari terakhir.</p>
           </div>
         </div>
 
-        <div className="bg-white border border-[#eee2db] rounded-2xl p-6 mt-4">
-          <h2 className="font-semibold">Catatan pengelolaan data</h2>
-          <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-            Tambah atau ubah produk lewat Firestore Console, atau jalankan
-            ulang seed dari data statis dengan{" "}
-            <code className="bg-[#fff4ec] px-1.5 py-0.5 rounded text-[#c83d42]">
-              npm run seed:firebase
-            </code>
-            . Pengunjung web hanya membaca etalase dan klik link affiliate —
-            mereka tidak pernah diminta login.
+        {visitors && (
+          <div className="bg-white border border-[#eee2db] rounded-2xl p-6 mt-4">
+            <h2 className="font-semibold">Tren pengunjung 7 hari</h2>
+            <div className="mt-4 space-y-2">
+              {visitors.days.map((day) => (
+                <div key={day.date} className="flex items-center gap-3 text-sm">
+                  <span className="w-36 shrink-0 text-gray-500">
+                    {new Date(`${day.date}T00:00:00`).toLocaleDateString("id-ID", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </span>
+                  <div className="flex-1 bg-[#f8eee9] rounded-full h-2.5 overflow-hidden">
+                    <div
+                      className="bg-[#e6504b] h-full rounded-full"
+                      style={{ width: `${maxDayCount ? (day.count / maxDayCount) * 100 : 0}%` }}
+                    />
+                  </div>
+                  <span className="w-10 shrink-0 text-right font-semibold">{day.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-[#c81e1e] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-4 py-3">
+            {error}
           </p>
-          <Link
-            href="/"
-            className="inline-block mt-4 text-sm font-semibold text-[#c81e1e] hover:underline"
-          >
-            ← Lihat halaman publik
-          </Link>
+        )}
+        {success && (
+          <p role="status" className="mt-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
+            {success}
+          </p>
+        )}
+
+        {formOpen && (
+          <form onSubmit={handleSubmit} className="bg-white border border-[#eee2db] rounded-2xl p-6 mt-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                className="text-sm font-semibold text-gray-500 hover:text-gray-800"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mt-5">
+              <div className="sm:col-span-2">
+                <label htmlFor="p-name" className={labelClass}>Nama produk</label>
+                <input id="p-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} placeholder="Nama produk" />
+              </div>
+              <div>
+                <label htmlFor="p-price" className={labelClass}>Harga (Rp)</label>
+                <input id="p-price" required type="number" min="0" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={inputClass} placeholder="49000" />
+              </div>
+              <div>
+                <label htmlFor="p-original-price" className={labelClass}>Harga coret (opsional)</label>
+                <input id="p-original-price" type="number" min="0" step="1" value={form.originalPrice} onChange={(e) => setForm({ ...form, originalPrice: e.target.value })} className={inputClass} placeholder="75000" />
+              </div>
+              <div>
+                <label htmlFor="p-category" className={labelClass}>Kategori</label>
+                <select id="p-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputClass}>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.slug}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="p-destination" className={labelClass}>Direct ke</label>
+                <select id="p-destination" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value as Destination })} className={inputClass}>
+                  {DESTINATIONS.map((d) => (
+                    <option key={d.value} value={d.value}>{d.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="p-image" className={labelClass}>URL gambar</label>
+                <input id="p-image" required type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} className={inputClass} placeholder="https://..." />
+                {form.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={form.image} alt="Pratinjau produk" className="mt-3 w-28 h-28 object-cover rounded-xl border border-[#eee2db] bg-[#f8eee9]" />
+                )}
+              </div>
+              <div>
+                <label htmlFor="p-badge" className={labelClass}>Badge (opsional)</label>
+                <input id="p-badge" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} className={inputClass} placeholder="New / Hot / Sale" />
+              </div>
+              <div>
+                <label htmlFor="p-affiliate-url" className={labelClass}>Link affiliate</label>
+                <input id="p-affiliate-url" required type="url" value={form.affiliateUrl} onChange={(e) => setForm({ ...form, affiliateUrl: e.target.value })} className={inputClass} placeholder="https://..." />
+              </div>
+            </div>
+
+            <div className="flex gap-2 mt-6">
+              <button type="submit" disabled={saving} className="bg-[#e6504b] hover:bg-[#c83e3a] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+                {saving ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Tambah ke Google Sheet"}
+              </button>
+              <button type="button" onClick={() => setFormOpen(false)} className="bg-white border border-[#eee2db] text-sm font-semibold px-5 py-2.5 rounded-xl">
+                Batal
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="bg-white border border-[#eee2db] rounded-2xl mt-4 overflow-hidden">
+          <div className="p-5 border-b border-[#f0e8e2] flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+            <h2 className="text-lg font-bold">Tabel Produk <span className="text-sm font-normal text-gray-400">(Google Sheet)</span></h2>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari produk..." className="bg-[#fffaf5] border border-[#eee2db] rounded-xl py-2 pl-9 pr-3 text-sm outline-none focus:border-[#df625e] w-full sm:w-56" />
+              </div>
+              <select value={destinationFilter} onChange={(e) => setDestinationFilter(e.target.value as "all" | Destination)} className="bg-[#fffaf5] border border-[#eee2db] rounded-xl py-2 px-3 text-sm outline-none focus:border-[#df625e]">
+                <option value="all">Semua tujuan</option>
+                {DESTINATIONS.map((d) => (
+                  <option key={d.value} value={d.value}>{d.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] text-sm">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-wide text-gray-500 bg-[#fffaf5]">
+                  <th className="px-5 py-3 font-semibold">Produk</th>
+                  <th className="px-5 py-3 font-semibold">Kategori</th>
+                  <th className="px-5 py-3 font-semibold">Harga</th>
+                  <th className="px-5 py-3 font-semibold">Direct ke</th>
+                  <th className="px-5 py-3 font-semibold">Link Produk</th>
+                  <th className="px-5 py-3 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan={6} className="px-5 py-10 text-center text-gray-500">Memuat produk dari Google Sheet...</td></tr>
+                ) : filteredProducts.length === 0 ? (
+                  <tr><td colSpan={6} className="px-5 py-10 text-center text-gray-500">
+                    {products.length === 0 ? "Belum ada produk. Tambahkan produk pertama lewat tombol Tambah Produk." : "Tidak ada produk yang cocok dengan pencarian/filter."}
+                  </td></tr>
+                ) : (
+                  filteredProducts.map((product) => (
+                    <tr key={product.id} className="border-t border-[#f5ece5]">
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-[#f8eee9] border border-[#eee2db]" />
+                          <div>
+                            <p className="font-semibold text-[#292522]">{product.name}</p>
+                            {product.badge && <span className="text-[11px] font-bold text-white bg-[#e65b55] rounded-full px-2 py-0.5">{product.badge}</span>}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3 text-gray-600">{product.category}</td>
+                      <td className="px-5 py-3">
+                        <span className="font-bold text-[#c83d42]">{formatPrice(product.price)}</span>
+                        {product.originalPrice && <span className="block text-xs text-gray-400 line-through">{formatPrice(product.originalPrice)}</span>}
+                      </td>
+                      <td className="px-5 py-3">
+                        <span className={`inline-block text-xs font-bold rounded-full px-2.5 py-1 ${DESTINATION_BADGE[product.destination] ?? "bg-gray-100 text-gray-700"}`}>
+                          {getDestinationLabel(product.destination)}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-1.5">
+                          <a href={product.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer" className="flex items-center gap-1 text-[#c81e1e] font-semibold hover:underline">
+                            {linkHost(product.affiliateUrl)}
+                            <ExternalLink size={14} />
+                          </a>
+                          <button type="button" onClick={() => copyLink(product)} aria-label={`Salin link ${product.name}`} className="text-gray-400 hover:text-gray-700">
+                            {copiedId === product.id ? <Check size={15} className="text-green-600" /> : <Copy size={15} />}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3">
+                        <div className="flex justify-end gap-1.5">
+                          <button type="button" onClick={() => openEditForm(product)} aria-label={`Edit ${product.name}`} className="flex items-center gap-1 border border-[#eee2db] hover:border-[#df625e] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                            <Pencil size={14} /> Edit
+                          </button>
+                          <button type="button" onClick={() => setDeleting(product)} aria-label={`Hapus ${product.name}`} className="flex items-center gap-1 border border-[#fecaca] text-[#c81e1e] hover:bg-[#fef2f2] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                            <Trash2 size={14} /> Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
+
+        <Link href="/" className="inline-block mt-5 text-sm font-semibold text-[#c81e1e] hover:underline">
+          ← Lihat halaman publik
+        </Link>
       </div>
+
+      {deleting && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-5">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm">
+            <h2 className="text-lg font-bold">Hapus produk?</h2>
+            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+              Produk “{deleting.name}” akan dihapus permanen dari Google Sheet dan tidak tampil lagi di etalase.
+            </p>
+            <div className="flex gap-2 mt-6">
+              <button type="button" disabled={deleteLoading} onClick={handleDelete} className="flex-1 bg-[#c81e1e] hover:bg-[#a61b1b] disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl">
+                {deleteLoading ? "Menghapus..." : "Ya, Hapus"}
+              </button>
+              <button type="button" disabled={deleteLoading} onClick={() => setDeleting(null)} className="flex-1 border border-[#eee2db] text-sm font-semibold py-2.5 rounded-xl">
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

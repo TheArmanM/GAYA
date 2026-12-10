@@ -39,16 +39,18 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 # GAYA
 # GAYA
 
-## Firebase (admin-only)
+## Firebase + Google Sheet (admin-only)
 
-Web ini adalah etalase produk affiliate: pengunjung **tidak perlu akun** — alurnya masuk web, memilih produk, lalu klik tombol beli yang mengarahkan ke Shopee/TikTok/marketplace lain. Tidak ada registrasi atau login publik di aplikasi.
+Web ini adalah etalase produk affiliate: pengunjung **tidak perlu akun** — alurnya masuk web, memilih produk, lalu klik tombol beli yang mengarahkan ke Shopee/TikTok/Lynk.id/Clicky. Tidak ada registrasi atau login publik di aplikasi. Login admin ada di `/admin/login` (tidak ditautkan dari navbar).
 
-Firebase Authentication hanya dipakai admin untuk mengelola data:
+**Sumber data produk adalah Google Sheet** (tab `Products`), diakses lewat Apps Script Web App. Dashboard admin menampilkan jumlah produk, pengunjung unik per hari, dan tabel produk dengan fitur CRUD (tambah/edit/hapus) yang tersimpan ke Sheet.
 
-1. Aktifkan Firestore, Storage, dan Authentication (Email/Password) di Firebase Console.
-2. Buat akun admin **manual** di Authentication > Users. Jangan buat halaman daftar untuk pengunjung.
-3. Email admin sudah tertera di `firestore.rules` dan `storage.rules` — deploy rules tersebut (Console atau `firebase deploy --only firestore:rules,storage`).
-4. Isi `FIREBASE_SEED_PASSWORD` di `.env.local` (email seed sudah terisi), lalu jalankan `npm run seed:firebase` untuk mengunggah produk/kategori dari `src/data/products.ts` ke Firestore.
-5. Di Vercel, tambahkan variabel `NEXT_PUBLIC_FIREBASE_*` (lihat `.env.example`) agar production bisa terhubung.
+Penyiapan sekali saja:
 
-Rules-nya: produk/kategori bisa dibaca siapa saja tanpa login, tetapi hanya admin yang bisa menulis/mengubah data.
+1. Aktifkan Authentication (Email/Password) di Firebase Console dan buat akun admin **manual** di Authentication > Users. Jangan buat halaman daftar untuk pengunjung.
+2. Buat Google Sheet, tempel isi `apps-script/Code.gs` ke Extensions > Apps Script, jalankan `setupSheets()` sekali, atur Script Property `SHEET_TOKEN`, lalu Deploy > Web app (Execute as: Me, Who has access: Anyone) dan salin URL `/exec`.
+3. Isi env server `.env.local` (dan di Vercel untuk semua environment): `GOOGLE_SHEET_WEBAPP_URL`, `GOOGLE_SHEET_TOKEN`, `ADMIN_EMAIL`, di samping `NEXT_PUBLIC_FIREBASE_*` dan `NEXT_PUBLIC_ADMIN_EMAIL` (lihat `.env.example`). Token Sheet adalah rahasia server — jangan pakai prefix `NEXT_PUBLIC_`, jangan commit.
+4. Deploy `firestore.rules` dan `storage.rules` (email admin sudah tertera di dalamnya).
+5. Jalankan `npm run seed:sheet` untuk mengunggah produk awal dari `src/data/products.ts` ke Sheet.
+
+Pengunjung dihitung unik per browser per hari (visitorId anonim di localStorage, tanpa IP) dan disimpan di tab `Pengunjung`. Selama Sheet belum terkonfigurasi, etalase memakai fallback data statis. Seed Firestore lama (`npm run seed:firebase`) sudah tidak menjadi jalur utama data produk.

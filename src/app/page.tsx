@@ -5,8 +5,10 @@ import Categories from "@/components/Categories";
 import ProductSection from "@/components/ProductSection";
 import PromoBanner from "@/components/PromoBanner";
 import Footer from "@/components/Footer";
+import { getSiteProducts } from "@/lib/server/sheet";
 
-export default function Home() {
+export default async function Home() {
+  const products = await getSiteProducts();
   return (
     <main className="min-h-screen bg-[#fffaf5]">
 
@@ -23,7 +25,7 @@ export default function Home() {
       <Categories />
 
       {/* New Arrivals */}
-      <ProductSection />
+      <ProductSection initialProducts={products} />
 
       {/* Promotional Banner */}
       <PromoBanner />

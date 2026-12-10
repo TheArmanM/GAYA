@@ -1,35 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import {
-  categories as fallbackCategories,
-  products as fallbackProducts,
-} from "@/data/products";
-import { fetchCategories, fetchProducts } from "@/lib/products";
+import { categories, type Product } from "@/data/products";
 import ProductCard from "./ProductCard";
 
-export default function ProductSection() {
+type Props = {
+  initialProducts: Product[];
+};
+
+export default function ProductSection({ initialProducts }: Props) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [productList, setProductList] = useState(fallbackProducts);
-  const [categoryList, setCategoryList] = useState(fallbackCategories);
-
-  useEffect(() => {
-    let active = true;
-    fetchProducts().then((items) => {
-      if (active) setProductList(items);
-    });
-    fetchCategories().then((items) => {
-      if (active) setCategoryList(items);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const filteredProducts = useMemo(() => {
-    return productList.filter((product) => {
+    return initialProducts.filter((product) => {
       const matchSearch = product.name
         .toLowerCase()
         .includes(search.toLowerCase());
@@ -40,7 +25,7 @@ export default function ProductSection() {
 
       return matchSearch && matchCategory;
     });
-  }, [search, activeCategory, productList]);
+  }, [search, activeCategory, initialProducts]);
 
   return (
     <section id="products" className="max-w-7xl mx-auto px-5 lg:px-8 py-12">
@@ -90,7 +75,7 @@ export default function ProductSection() {
           All Products
         </button>
 
-        {categoryList.map((category) => (
+        {categories.map((category) => (
           <button
             key={category.id}
             onClick={() => setActiveCategory(category.slug)}

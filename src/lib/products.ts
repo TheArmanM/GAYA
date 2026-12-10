@@ -2,6 +2,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "./firebase";
 import {
   categories as fallbackCategories,
+  destinationFromMarketplace,
   products as fallbackProducts,
   type Category,
   type Product,
@@ -44,6 +45,9 @@ export async function fetchProducts(): Promise<Product[]> {
         image: String(data.image ?? ""),
         badge: data.badge ? String(data.badge) : undefined,
         marketplace: String(data.marketplace ?? ""),
+        destination: destinationFromMarketplace(
+          String(data.marketplace ?? data.destination ?? ""),
+        ),
         affiliateUrl: String(data.affiliateUrl ?? "#"),
       };
     });
