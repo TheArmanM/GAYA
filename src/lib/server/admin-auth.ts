@@ -8,13 +8,7 @@ export type AdminAuthResult =
   | { ok: false; status: number; error: string };
 
 function adminEmail(): string {
-  return (
-    process.env.ADMIN_EMAIL ??
-    process.env.NEXT_PUBLIC_ADMIN_EMAIL ??
-    ""
-  )
-    .trim()
-    .toLowerCase();
+  return (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 }
 
 export async function verifyAdminRequest(request: Request): Promise<AdminAuthResult> {

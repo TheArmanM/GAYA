@@ -6,10 +6,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
-import { ADMIN_EMAIL, isAdminEmail } from "@/lib/admin";
 
 function errorMessage(code: string): string {
   switch (code) {
@@ -54,25 +53,14 @@ export default function AdminLoginPage() {
       return;
     }
 
-    if (!ADMIN_EMAIL) {
-      setError("Login admin belum dikonfigurasi (env NEXT_PUBLIC_ADMIN_EMAIL kosong).");
-      return;
-    }
-
     const cleanEmail = email.trim().toLowerCase();
     setLoading(true);
     try {
-      const credential = await signInWithEmailAndPassword(
-        auth,
-        cleanEmail,
-        password,
-      );
-
-      if (!isAdminEmail(credential.user.email)) {
-        await signOut(auth);
-        setError("Akun ini tidak memiliki akses admin.");
-        return;
-      }
+      // Login cukup berbekal sesi Firebase yang valid. Di aplikasi ini
+      // hanya akun admin yang bisa punya sesi (akun dibuat manual di
+      // Console, tidak ada registrasi publik); pengecekan email admin
+      // yang mengikat dilakukan di server (/api/admin/*) dan rules.
+      await signInWithEmailAndPassword(auth, cleanEmail, password);
 
       router.push("/admin");
       router.refresh();

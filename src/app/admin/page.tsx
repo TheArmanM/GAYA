@@ -24,7 +24,6 @@ import {
   Users,
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
-import { isAdminEmail } from "@/lib/admin";
 import {
   categories,
   DESTINATIONS,
@@ -164,8 +163,7 @@ export default function AdminDashboardPage() {
     const authInstance = auth;
 
     const unsubscribe = onAuthStateChanged(authInstance, (currentUser) => {
-      if (!currentUser || !isAdminEmail(currentUser.email)) {
-        if (currentUser) void signOut(authInstance);
+      if (!currentUser) {
         router.replace("/admin/login");
         return;
       }

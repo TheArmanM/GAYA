@@ -49,7 +49,7 @@ Penyiapan sekali saja:
 
 1. Aktifkan Authentication (Email/Password) di Firebase Console dan buat akun admin **manual** di Authentication > Users. Jangan buat halaman daftar untuk pengunjung.
 2. Buat Google Sheet, tempel isi `apps-script/Code.gs` ke Extensions > Apps Script, jalankan `setupSheets()` sekali, atur Script Property `SHEET_TOKEN`, lalu Deploy > Web app (Execute as: Me, Who has access: Anyone) dan salin URL `/exec`.
-3. Isi env server `.env.local` (dan di Vercel untuk semua environment): `GOOGLE_SHEET_WEBAPP_URL`, `GOOGLE_SHEET_TOKEN`, `ADMIN_EMAIL`, di samping `NEXT_PUBLIC_FIREBASE_*` dan `NEXT_PUBLIC_ADMIN_EMAIL` (lihat `.env.example`). Token Sheet adalah rahasia server — jangan pakai prefix `NEXT_PUBLIC_`, jangan commit.
+3. Isi env server `.env.local` (dan di Vercel untuk semua environment): `GOOGLE_SHEET_WEBAPP_URL`, `GOOGLE_SHEET_TOKEN`, `ADMIN_EMAIL`, di samping `NEXT_PUBLIC_FIREBASE_*` (lihat `.env.example`). Token Sheet adalah rahasia server — jangan pakai prefix `NEXT_PUBLIC_`, jangan commit.
 4. Deploy `firestore.rules` dan `storage.rules` (email admin sudah tertera di dalamnya).
 5. Jalankan `npm run seed:sheet` untuk mengunggah produk awal dari `src/data/products.ts` ke Sheet.
 
