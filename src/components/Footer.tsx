@@ -51,31 +51,31 @@ export default async function Footer() {
   const currentYear = await getCurrentYear();
 
   return (
-    <footer id="contact" className="bg-[#E8C4C4]/35 mt-8">
+    <footer id="contact" className="bg-gaya-blush/35 mt-8">
       <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-10 pb-8">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[820px]:grid-cols-[1.6fr_1fr_1fr_1.3fr] min-[820px]:gap-10">
 
-          <div>
+          <div className="col-span-2 min-[820px]:col-span-1">
             <Link href="/#home" aria-label="GAYA — Beranda">
               <BrandLogo variant="utama" className="h-16 w-auto" />
             </Link>
 
-            <p className="text-sm text-[#8A5A68] mt-4 leading-relaxed max-w-xs">
+            <p className="text-sm text-gaya-text mt-4 leading-relaxed max-w-xs">
               Discover your everyday style. Temukan inspirasi
               fashion dan produk pilihan untuk menemani aktivitasmu.
             </p>
 
             <div className="flex gap-3 mt-5">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="bg-white p-3 rounded-full text-[#6E3447]">
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
                 <InstagramIcon size={18} />
               </a>
 
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="bg-white p-3 rounded-full text-[#6E3447]">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
                 <FacebookIcon size={18} />
               </a>
 
-              <a href="mailto:hello@gaya.com" aria-label="Email" className="bg-white p-3 rounded-full text-[#6E3447]">
+              <a href="mailto:hello@gaya.com" aria-label="Email" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
                 <Mail size={18} />
               </a>
             </div>
@@ -83,7 +83,7 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-bold mb-5">Quick Links</h3>
-            <div className="flex flex-col gap-3 text-sm text-[#8A5A68]">
+            <div className="flex flex-col gap-3 text-sm text-gaya-text">
               <Link href="/#home">Home</Link>
               <Link href="/#products">Shop</Link>
               <Link href="/style-your-outfit">GAYA Kita</Link>
@@ -95,7 +95,7 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-bold mb-5">Kategori</h3>
-            <div className="flex flex-col gap-3 text-sm text-[#8A5A68]">
+            <div className="flex flex-col gap-3 text-sm text-gaya-text">
               <Link href="/#products">Pakaian Wanita</Link>
               <Link href="/#products">Pakaian Pria</Link>
               <Link href="/#products">Sepatu Wanita</Link>
@@ -105,26 +105,25 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-bold mb-5">Stay Connected</h3>
-            <p className="text-sm text-[#8A5A68] leading-relaxed">
+            <p className="text-sm text-gaya-text leading-relaxed">
               Ikuti GAYA untuk mendapatkan inspirasi
               fashion dan informasi koleksi terbaru.
             </p>
           </div>
         </div>
 
-        <div className="border-t border-[#E8C4C4]/70 mt-8 pt-6 flex flex-col sm:flex-row justify-between gap-4 text-xs text-[#8A5A68]">
-          <p>© {currentYear} GAYA. All rights reserved.</p>
-
-          <p className="flex items-center gap-1">
-            Made with <Heart size={12} className="text-[#6E3447]" fill="currentColor" /> for your style.
+        <div className="mt-8 flex flex-col gap-2 border-t border-gaya-blush/70 pt-6 text-xs leading-relaxed text-gaya-text min-[820px]:flex-row min-[820px]:items-start min-[820px]:justify-between min-[820px]:gap-6">
+          <p>
+            © {currentYear} GAYA. All rights reserved. Made with{" "}
+            <Heart size={12} className="inline text-gaya-wine" fill="currentColor" aria-hidden="true" />{" "}
+            for your style.
+          </p>
+          <p className="max-w-md min-[820px]:text-right">
+            Disclosure: GAYA may earn a commission from qualifying purchases
+            made through affiliate links. Prices and availability are
+            determined by the respective marketplace.
           </p>
         </div>
-
-        <p className="text-[11px] text-[#8A5A68] text-center mt-5 leading-relaxed">
-          Disclosure: GAYA may earn a commission from qualifying
-          purchases made through affiliate links. Prices and availability
-          are determined by the respective marketplace.
-        </p>
       </div>
     </footer>
   );

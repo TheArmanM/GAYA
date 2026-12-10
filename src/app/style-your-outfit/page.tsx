@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {
@@ -35,68 +35,87 @@ function GoldSparkle({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function BundleItemCard({ item }: { item: ResolvedBundleItem }) {
+// Satu baris produk: seluruh baris adalah tautan afiliasi.
+function ProductRow({ item }: { item: ResolvedBundleItem }) {
   const { product } = item;
 
   if (!product) {
     return (
-      <article className="rounded-xl border border-dashed border-gaya-blush bg-gaya-cream-light p-4">
-        <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-gaya-gold">
-          {item.role}
+      <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-gaya-blush px-4 py-3">
+        <p className="min-w-0 text-sm text-gaya-text">
+          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-gaya-gold">
+            {item.role}
+          </span>{" "}
+          ·{" "}
+          <span className="font-cormorant text-base font-semibold text-gaya-wine">
+            {item.placeholderName ?? "[Nama Produk]"}
+          </span>
         </p>
-        <p className="mt-2 font-cormorant text-lg font-semibold leading-snug text-gaya-wine">
-          {item.placeholderName ?? "[Nama Produk]"}
-        </p>
-        <p className="mt-1 text-sm text-gaya-text">[Rp—]</p>
-        <span className="mt-3 inline-flex min-h-[36px] items-center rounded-full bg-gaya-blush/50 px-4 text-xs font-medium text-gaya-wine">
-          Produk menyusul
+        <span className="shrink-0 rounded-full bg-gaya-blush/50 px-3 py-1 text-[11px] font-bold text-gaya-wine">
+          Segera hadir
         </span>
-      </article>
+      </li>
     );
   }
 
+  const discount =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round((1 - product.price / product.originalPrice) * 100)
+      : 0;
+
   return (
-    <article className="overflow-hidden rounded-xl border border-gaya-blush/60 bg-gaya-cream-light">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={product.image}
-        alt={product.name}
-        loading="lazy"
-        width={480}
-        height={600}
-        className="aspect-[4/5] w-full object-cover"
-      />
-      <div className="p-4">
-        <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-gaya-gold">
-          {item.role}
-        </p>
-        <h3 className="mt-1 line-clamp-2 font-cormorant text-lg font-semibold leading-snug text-gaya-wine">
-          {product.name}
-        </h3>
-        <p className="mt-1 text-sm font-medium text-gaya-wine-dark">
-          Rp{product.price.toLocaleString("id-ID")}
-          {product.originalPrice && (
-            <span className="ml-2 text-xs font-normal text-gaya-text line-through">
-              Rp{product.originalPrice.toLocaleString("id-ID")}
+    <li>
+      <a
+        href={product.affiliateUrl}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        className="group flex items-center gap-3 rounded-2xl border border-gaya-blush/70 bg-gaya-cream-light p-2.5 transition duration-200 hover:translate-x-[3px] hover:border-gaya-wine min-[421px]:gap-4"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          width={68}
+          height={84}
+          className="h-[72px] w-14 shrink-0 rounded-[10px] object-cover min-[421px]:h-[84px] min-[421px]:w-[68px]"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-gaya-gold">
+            {item.role}
+          </span>
+          <span className="mt-0.5 line-clamp-2 font-cormorant text-lg font-semibold leading-snug text-gaya-wine-dark">
+            {product.name}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <span className="font-bold text-gaya-wine-dark">
+              Rp{product.price.toLocaleString("id-ID")}
             </span>
-          )}
-        </p>
-        <a
-          href={product.affiliateUrl}
-          target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
-          className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gaya-wine px-5 text-sm font-medium text-gaya-cream-light transition hover:bg-gaya-wine-dark"
+            {product.originalPrice && (
+              <span className="text-gaya-text line-through">
+                Rp{product.originalPrice.toLocaleString("id-ID")}
+              </span>
+            )}
+            {discount > 0 && (
+              <span className="rounded-full bg-gaya-blush/60 px-2 py-0.5 text-[11px] font-bold text-gaya-wine">
+                -{discount}%
+              </span>
+            )}
+            <span className="text-gaya-text">di {product.marketplace}</span>
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-gaya-wine text-gaya-cream-light transition duration-200 group-hover:scale-110"
         >
-          <ExternalLink size={15} aria-hidden="true" />
-          Lihat Produk
-        </a>
-        <p className="mt-2 text-[11px] text-gaya-text">{product.marketplace}</p>
-      </div>
-    </article>
+          <ArrowUpRight size={18} />
+        </span>
+      </a>
+    </li>
   );
 }
 
-function BundleSection({
+function LookSection({
   bundle,
   index,
 }: {
@@ -107,50 +126,66 @@ function BundleSection({
   const coverSrc = bundle.cover || firstProduct?.image || "";
   const flip = index % 2 === 1;
 
-  return (
-    <section aria-labelledby={`look-${bundle.id}`} className="py-10 sm:py-12">
-      <div className="grid items-center gap-8 md:grid-cols-2">
-        <div className={`min-w-0 ${flip ? "md:order-2" : ""}`}>
-          {coverSrc && (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={coverSrc}
-              alt={bundle.coverAlt}
-              width={1000}
-              height={750}
-              className="max-h-[420px] w-full rounded-xl object-contain"
-            />
-          )}
-        </div>
+  const priced = bundle.items.filter((i) => i.product);
+  const total = priced.reduce((sum, i) => sum + (i.product?.price ?? 0), 0);
 
-        <div className={`min-w-0 ${flip ? "md:order-1" : ""}`}>
-          <p className="text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
-            Look {String(index + 1).padStart(2, "0")}
-          </p>
-          <h3
-            id={`look-${bundle.id}`}
-            className="mt-3 font-cormorant text-3xl font-semibold leading-tight text-gaya-wine sm:text-4xl"
-          >
+  return (
+    <article
+      id={`look-${bundle.id}`}
+      className="scroll-mt-28 border-t border-gaya-blush/70 py-10 min-[820px]:py-16"
+    >
+      <div
+        className={`grid gap-[clamp(28px,5vw,72px)] min-[820px]:items-start ${
+          flip ? "min-[820px]:grid-cols-[6fr_5fr]" : "min-[820px]:grid-cols-[5fr_6fr]"
+        }`}
+      >
+        <figure className={`relative min-w-0 ${flip ? "min-[820px]:order-2" : ""}`}>
+          <div className="relative min-[820px]:sticky min-[820px]:top-24">
+            {coverSrc && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={coverSrc}
+                alt={bundle.coverAlt}
+                width={1000}
+                height={1250}
+                className="aspect-[4/3] w-full rounded-[20px] object-cover min-[820px]:aspect-[4/5]"
+              />
+            )}
+            <span className="absolute left-4 top-4 rounded-full bg-gaya-wine/90 px-3 py-1 text-xs font-bold text-gaya-cream-light">
+              Look {index + 1}
+            </span>
+          </div>
+        </figure>
+
+        <div className={`min-w-0 ${flip ? "min-[820px]:order-1" : ""}`}>
+          <h3 className="font-cormorant text-[clamp(30px,4vw,44px)] font-semibold leading-tight text-gaya-wine">
             {bundle.name}
           </h3>
           {bundle.description && (
-            <p className="mt-4 text-[16px] leading-relaxed">{bundle.description}</p>
+            <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-gaya-wine-dark">
+              {bundle.description}
+            </p>
           )}
-          <p className="mt-5 text-sm text-gaya-text">
-            <span className="font-medium uppercase tracking-[0.2em] text-gaya-wine">
-              Isi look ini:
-            </span>{" "}
-            {bundle.items.map((i) => i.role).join(" · ")}
-          </p>
+
+          <ul className="mt-7 space-y-2.5">
+            {bundle.items.map((item, i) => (
+              <ProductRow key={`${item.role}-${item.product?.id ?? i}`} item={item} />
+            ))}
+          </ul>
+
+          {priced.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2 border-t border-gaya-blush/70 pt-4">
+              <p className="text-sm text-gaya-text">
+                Estimasi total {priced.length} produk, harga mengikuti marketplace
+              </p>
+              <p className="font-cormorant text-2xl font-semibold text-gaya-wine">
+                Rp{total.toLocaleString("id-ID")}
+              </p>
+            </div>
+          )}
         </div>
       </div>
-
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {bundle.items.map((item, i) => (
-          <BundleItemCard key={`${item.role}-${item.product?.id ?? i}`} item={item} />
-        ))}
-      </div>
-    </section>
+    </article>
   );
 }
 
@@ -186,11 +221,11 @@ export default async function StyleYourOutfitPage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <header className="max-w-2xl py-14 sm:py-20">
+        <header className="py-12 min-[820px]:py-16">
           <p className="text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
             GAYA Kita · Special Collection
           </p>
-          <h1 className="mt-4 font-cormorant text-4xl font-semibold leading-[1.1] text-gaya-wine sm:text-5xl">
+          <h1 className="mt-4 font-cormorant text-[clamp(44px,8vw,76px)] font-semibold leading-[1.05] text-gaya-wine">
             Style Your Outfit
           </h1>
           <div className="mt-5 flex items-center gap-3 text-gaya-gold" aria-hidden="true">
@@ -198,7 +233,7 @@ export default async function StyleYourOutfitPage() {
             <GoldSparkle />
             <span className="h-px w-10 bg-gaya-gold" />
           </div>
-          <p className="mt-5 text-[17px] leading-relaxed">
+          <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed">
             GAYA sendiri tidak menjual dengan diskon — semua harga dan
             promo mengikuti marketplace masing-masing. Yang kami tawarkan
             di sini adalah <em>gayanya</em>: beberapa produk yang sudah
@@ -207,11 +242,25 @@ export default async function StyleYourOutfitPage() {
             di marketplace. Koleksi ini berganti setiap season mengikuti
             kurasi terbaru kami.
           </p>
+
+          {bundles.length > 0 && (
+            <nav aria-label="Daftar look" className="mt-8 flex flex-wrap gap-2">
+              {bundles.map((bundle, i) => (
+                <a
+                  key={bundle.id}
+                  href={`#look-${bundle.id}`}
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-gaya-blush bg-gaya-cream-light px-4 text-sm font-medium text-gaya-wine transition duration-200 hover:border-gaya-wine hover:bg-gaya-wine hover:text-gaya-cream-light"
+                >
+                  Look {i + 1}: {bundle.name}
+                </a>
+              ))}
+            </nav>
+          )}
         </header>
 
         {Array.from(groups.entries()).map(([season, seasonBundles]) => (
           <section key={season} aria-label={`Musim ${season}`}>
-            <div className="flex items-center gap-4 pt-6">
+            <div className="flex items-center gap-4 pt-4">
               <h2 className="shrink-0 font-cormorant text-3xl font-semibold text-gaya-wine">
                 {season}
               </h2>
@@ -221,16 +270,16 @@ export default async function StyleYourOutfitPage() {
               </span>
             </div>
 
-            <div className="divide-y divide-gaya-blush/60">
+            <div>
               {seasonBundles.map((bundle) => {
                 const index = lookCounter++;
-                return <BundleSection key={bundle.id} bundle={bundle} index={index} />;
+                return <LookSection key={bundle.id} bundle={bundle} index={index} />;
               })}
             </div>
           </section>
         ))}
 
-        <div className="mt-14 rounded-xl border border-gaya-gold/50 bg-gaya-cream-light p-6 text-center sm:p-8">
+        <div className="mt-14 rounded-3xl border border-gaya-blush bg-gaya-cream-light p-8 text-center sm:p-14">
           <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine sm:text-3xl">
             Mau padu padan gayamu sendiri?
           </h2>
@@ -246,7 +295,7 @@ export default async function StyleYourOutfitPage() {
           </Link>
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-gaya-text">
+        <p className="mx-auto mt-8 max-w-[62ch] text-center text-sm leading-relaxed text-gaya-text">
           Sebagian tautan di halaman ini adalah tautan afiliasi. Kalau kamu
           membeli lewat tautan tersebut, GAYA mungkin mendapat komisi tanpa
           biaya tambahan untukmu.
