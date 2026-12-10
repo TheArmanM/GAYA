@@ -1,0 +1,59 @@
+import type { Product } from "@/data/products";
+import { ExternalLink } from "lucide-react";
+
+type Props = {
+  product: Product;
+};
+
+export default function ProductCard({ product }: Props) {
+  return (
+    <article className="group bg-white border border-[#f0e8e2] rounded-2xl overflow-hidden hover:shadow-xl transition duration-300">
+
+      <div className="relative bg-[#f8eee9] overflow-hidden">
+        {product.badge && (
+          <span className="absolute top-3 left-3 z-10 bg-[#e65b55] text-white text-[10px] font-bold px-3 py-1 rounded-full">
+            {product.badge}
+          </span>
+        )}
+
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full aspect-[4/5] object-cover group-hover:scale-105 transition duration-500"
+        />
+
+        <span className="absolute bottom-3 right-3 bg-white/90 text-gray-700 text-[10px] px-3 py-1 rounded-full">
+          {product.marketplace}
+        </span>
+      </div>
+
+      <div className="p-3 sm:p-4">
+        <h3 className="font-semibold text-sm text-[#292522] line-clamp-1">
+          {product.name}
+        </h3>
+
+        <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <p className="text-[#c83d42] font-bold text-sm">
+            Rp{product.price.toLocaleString("id-ID")}
+          </p>
+
+          {product.originalPrice && (
+            <p className="text-gray-400 text-xs line-through">
+              Rp{product.originalPrice.toLocaleString("id-ID")}
+            </p>
+          )}
+        </div>
+
+        <a
+          href={product.affiliateUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          className="mt-4 flex items-center justify-center gap-2 w-full bg-[#e6504b] hover:bg-[#c83e3a] text-white text-xs sm:text-sm font-semibold py-3 rounded-xl transition"
+        >
+          <ExternalLink size={15} />
+          Beli Sekarang
+        </a>
+      </div>
+    </article>
+  );
+}
