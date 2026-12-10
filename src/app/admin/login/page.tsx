@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
+import BrandLogo from "@/components/BrandLogo";
 
 function errorMessage(code: string): string {
   switch (code) {
@@ -76,11 +77,13 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F6EEE8] flex items-center justify-center px-5 py-12">
-      <div className="w-full max-w-md bg-white border border-[#E8C4C4]/70 rounded-3xl shadow-sm p-8">
-        <p className="text-center text-3xl text-[#6E3447]">✿</p>
-        <h1 className="text-2xl font-bold text-center mt-3">Login Admin</h1>
-        <p className="text-sm text-[#8A5A68] text-center mt-2">
+    <main className="min-h-screen bg-gaya-cream flex items-center justify-center px-5 py-12">
+      <div className="w-full max-w-md bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl shadow-sm p-8">
+        <div className="flex justify-center">
+          <BrandLogo variant="monogram" className="h-auto w-20" alt="" />
+        </div>
+        <h1 className="mt-4 text-center font-cormorant text-3xl font-semibold text-gaya-wine">Login Admin</h1>
+        <p className="text-sm text-gaya-text text-center mt-2">
           Khusus admin. Pengunjung web tidak perlu login.
         </p>
 
@@ -88,14 +91,14 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-email"
-              className="block text-xs font-semibold tracking-wide text-[#8A5A68] uppercase mb-2"
+              className="block text-xs font-semibold tracking-wide text-gaya-text uppercase mb-2"
             >
               Email admin
             </label>
             <div className="relative">
               <Mail
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5A68]"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gaya-text"
               />
               <input
                 id="admin-email"
@@ -105,7 +108,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email akun admin"
-                className="w-full bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#6E3447] transition"
+                className="w-full bg-gaya-cream border border-gaya-blush/70 rounded-xl py-3 pl-11 pr-4 text-sm outline-none focus:border-gaya-gold transition"
               />
             </div>
           </div>
@@ -113,14 +116,14 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-xs font-semibold tracking-wide text-[#8A5A68] uppercase mb-2"
+              className="block text-xs font-semibold tracking-wide text-gaya-text uppercase mb-2"
             >
               Password
             </label>
             <div className="relative">
               <Lock
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5A68]"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gaya-text"
               />
               <input
                 id="admin-password"
@@ -130,13 +133,13 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password akun admin"
-                className="w-full bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-3 pl-11 pr-12 text-sm outline-none focus:border-[#6E3447] transition"
+                className="w-full bg-gaya-cream border border-gaya-blush/70 rounded-xl py-3 pl-11 pr-12 text-sm outline-none focus:border-gaya-gold transition"
               />
               <button
                 type="button"
                 aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A5A68] hover:text-[#8A5A68]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gaya-text hover:text-gaya-text"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -146,7 +149,7 @@ export default function AdminLoginPage() {
           {error && (
             <p
               role="alert"
-              className="text-sm text-[#6E3447] bg-[#E8C4C4]/30 border border-[#E8C4C4]/70 rounded-xl px-4 py-3"
+              className="text-sm text-gaya-wine bg-gaya-blush/30 border border-gaya-blush/70 rounded-xl px-4 py-3"
             >
               {error}
             </p>
@@ -155,13 +158,13 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#6E3447] hover:bg-[#3E1B28] disabled:opacity-60 text-white text-sm font-semibold py-3 rounded-xl transition"
+            className="w-full bg-gaya-wine hover:bg-gaya-wine-dark disabled:opacity-60 text-gaya-cream-light text-sm font-semibold py-3 rounded-full transition"
           >
             {loading ? "Memeriksa..." : "Login ke Dashboard"}
           </button>
         </form>
 
-        <p className="text-xs text-[#8A5A68] text-center mt-6 leading-relaxed">
+        <p className="text-xs text-gaya-text text-center mt-6 leading-relaxed">
           Belum punya akun admin? Akun hanya dibuat oleh pemilik web di
           Firebase Console — pendaftaran publik tidak tersedia.
         </p>

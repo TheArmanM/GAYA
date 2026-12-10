@@ -14,7 +14,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  LayoutDashboard,
   LogOut,
   Package,
   Pencil,
@@ -26,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import BrandLogo from "@/components/BrandLogo";
 import {
   categories,
   DESTINATIONS,
@@ -63,7 +63,7 @@ const emptyForm: ProductForm = {
 
 const DESTINATION_BADGE: Record<Destination, string> = {
   shopee: "bg-orange-100 text-orange-700",
-  tiktok: "bg-[#3E1B28] text-white",
+  tiktok: "bg-gaya-wine-dark text-gaya-cream-light",
   "lynk.id": "bg-violet-100 text-violet-700",
   clicky: "bg-sky-100 text-sky-700",
 };
@@ -477,33 +477,33 @@ export default function AdminDashboardPage() {
 
   if (checking) {
     return (
-      <main className="min-h-screen bg-[#F6EEE8] flex items-center justify-center px-5">
-        <p className="text-sm text-[#8A5A68]">Memeriksa sesi admin...</p>
+      <main className="min-h-screen bg-gaya-cream flex items-center justify-center px-5">
+        <p className="text-sm text-gaya-text">Memeriksa sesi admin...</p>
       </main>
     );
   }
 
   const inputClass =
-    "w-full bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-2.5 px-3.5 text-sm outline-none focus:border-[#6E3447] transition";
+    "w-full bg-gaya-cream border border-gaya-blush/70 rounded-xl py-2.5 px-3.5 text-sm outline-none focus:border-gaya-gold transition";
   const labelClass =
-    "block text-xs font-semibold tracking-wide text-[#8A5A68] uppercase mb-1.5";
+    "block text-xs font-semibold tracking-wide text-gaya-text uppercase mb-1.5";
 
   return (
-    <main className="min-h-screen bg-[#F6EEE8] px-5 py-10">
+    <main className="min-h-screen bg-gaya-cream px-5 py-10">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <LayoutDashboard size={24} className="text-[#6E3447]" />
-              Dashboard Admin
-            </h1>
-            <p className="text-sm text-[#8A5A68] mt-1">Sesi admin aktif · data produk di Google Sheet</p>
+          <div className="flex items-center gap-4">
+            <BrandLogo variant="utama" className="h-14 w-auto" />
+            <div>
+              <h1 className="font-cormorant text-3xl font-semibold text-gaya-wine">Dashboard Admin</h1>
+              <p className="mt-1 text-sm text-gaya-text">Sesi admin aktif · data produk di Google Sheet</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={openCreateForm}
-              className="flex items-center gap-2 bg-[#6E3447] hover:bg-[#3E1B28] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition"
+              className="flex items-center gap-2 bg-gaya-wine hover:bg-gaya-wine-dark text-gaya-cream-light text-sm font-semibold px-4 py-2.5 rounded-full transition"
             >
               <Plus size={16} />
               Tambah Produk
@@ -511,7 +511,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 bg-white border border-[#E8C4C4]/70 hover:border-[#6E3447] text-sm font-semibold px-4 py-2.5 rounded-xl transition"
+              className="flex items-center gap-2 bg-gaya-cream-light border border-gaya-blush/70 hover:border-gaya-gold text-sm font-semibold px-4 py-2.5 rounded-full transition"
             >
               <LogOut size={16} />
               Logout
@@ -520,37 +520,37 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4 mt-8">
-          <div className="bg-white border border-[#E8C4C4]/70 rounded-2xl p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#8A5A68]">
-              <Package size={16} className="text-[#6E3447]" />
+          <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-gaya-text">
+              <Package size={16} className="text-gaya-wine" />
               Jumlah Produk
             </p>
-            <p className="text-3xl font-bold mt-3">{loading ? "..." : products.length}</p>
-            <p className="text-xs text-[#8A5A68] mt-2">Dari Google Sheet (tab Products).</p>
+            <p className="mt-3 font-cormorant text-4xl font-semibold text-gaya-wine">{loading ? "..." : products.length}</p>
+            <p className="text-xs text-gaya-text mt-2">Dari Google Sheet (tab Products).</p>
           </div>
 
-          <div className="bg-white border border-[#E8C4C4]/70 rounded-2xl p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#8A5A68]">
-              <Users size={16} className="text-[#6E3447]" />
+          <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-gaya-text">
+              <Users size={16} className="text-gaya-wine" />
               Pengunjung Hari Ini
             </p>
-            <p className="text-3xl font-bold mt-3">{visitors ? visitors.today : "—"}</p>
-            <p className="text-xs text-[#8A5A68] mt-2">Unik per browser, hari ini (Asia/Jakarta).</p>
+            <p className="mt-3 font-cormorant text-4xl font-semibold text-gaya-wine">{visitors ? visitors.today : "—"}</p>
+            <p className="text-xs text-gaya-text mt-2">Unik per browser, hari ini (Asia/Jakarta).</p>
           </div>
 
-          <div className="bg-white border border-[#E8C4C4]/70 rounded-2xl p-6">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#8A5A68]">
-              <CalendarDays size={16} className="text-[#6E3447]" />
+          <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-gaya-text">
+              <CalendarDays size={16} className="text-gaya-wine" />
               7 Hari Terakhir
             </p>
-            <p className="text-3xl font-bold mt-3">{visitors ? visitors.totalLast7Days : "—"}</p>
-            <p className="text-xs text-[#8A5A68] mt-2">Total pengunjung unik 7 hari terakhir.</p>
+            <p className="mt-3 font-cormorant text-4xl font-semibold text-gaya-wine">{visitors ? visitors.totalLast7Days : "—"}</p>
+            <p className="text-xs text-gaya-text mt-2">Total pengunjung unik 7 hari terakhir.</p>
           </div>
         </div>
 
         {visitors && (
-          <div className="bg-white border border-[#E8C4C4]/70 rounded-2xl p-6 mt-4">
-            <h2 className="font-semibold">Tren pengunjung 7 hari</h2>
+          <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6 mt-4">
+            <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Tren pengunjung 7 hari</h2>
             <div className="mt-4">
               <VisitorLineChart days={visitors.days} />
             </div>
@@ -558,7 +558,7 @@ export default function AdminDashboardPage() {
         )}
 
         {error && (
-          <p role="alert" className="mt-4 text-sm text-[#6E3447] bg-[#E8C4C4]/30 border border-[#E8C4C4]/70 rounded-xl px-4 py-3">
+          <p role="alert" className="mt-4 text-sm text-gaya-wine bg-gaya-blush/30 border border-gaya-blush/70 rounded-xl px-4 py-3">
             {error}
           </p>
         )}
@@ -571,14 +571,14 @@ export default function AdminDashboardPage() {
         {formOpen && (
           <div className="fixed inset-0 z-50 bg-black/40 overflow-y-auto px-4 py-8">
             <div className="min-h-full flex items-start justify-center">
-          <form onSubmit={handleSubmit} className="bg-white border border-[#E8C4C4]/70 rounded-3xl p-6 w-full max-w-2xl shadow-xl">
+          <form onSubmit={handleSubmit} className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl p-6 w-full max-w-2xl shadow-xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
+              <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
               <button
                 type="button"
                 onClick={closeForm}
                 aria-label="Tutup form"
-                className="text-[#8A5A68] hover:text-[#3E1B28]"
+                className="text-gaya-text hover:text-gaya-wine-dark"
               >
                 <X size={20} />
               </button>
@@ -615,9 +615,9 @@ export default function AdminDashboardPage() {
                 </span>
                 <label
                   htmlFor="p-images"
-                  className="flex items-center justify-center gap-2 border-2 border-dashed border-[#E8C4C4]/60 hover:border-[#6E3447] bg-[#F6EEE8] rounded-xl py-6 px-4 text-sm font-semibold text-[#8A5A68] cursor-pointer transition"
+                  className="flex items-center justify-center gap-2 border-2 border-dashed border-gaya-blush/60 hover:border-gaya-gold bg-gaya-cream rounded-xl py-6 px-4 text-sm font-semibold text-gaya-text cursor-pointer transition"
                 >
-                  <Upload size={18} className="text-[#6E3447]" />
+                  <Upload size={18} className="text-gaya-wine" />
                   {selectedFiles.length
                     ? `${selectedFiles.length} gambar baru dipilih`
                     : "Klik untuk memilih gambar dari perangkat"}
@@ -630,7 +630,7 @@ export default function AdminDashboardPage() {
                   onChange={handleFileChange}
                   className="sr-only"
                 />
-                <p className="text-xs text-[#8A5A68] mt-2">
+                <p className="text-xs text-gaya-text mt-2">
                   {editingId
                     ? `Gambar tersimpan: ${existingImages.length} · baru dipilih: ${selectedFiles.length} · total maksimal 4`
                     : `Sudah dipilih: ${selectedFiles.length}/4 — minimal 3 gambar`}
@@ -640,31 +640,31 @@ export default function AdminDashboardPage() {
                     {existingImages.map((url, index) => (
                       <div key={`existing-${url}-${index}`} className="relative">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt={`Gambar produk tersimpan ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-[#E8C4C4]/70 bg-[#F6EEE8]" />
+                        <img src={url} alt={`Gambar produk tersimpan ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-gaya-blush/70 bg-gaya-cream" />
                         <button
                           type="button"
                           aria-label={`Hapus gambar tersimpan ${index + 1}`}
                           onClick={() => setExistingImages((prev) => prev.filter((_, i) => i !== index))}
-                          className="absolute -top-2 -right-2 bg-white border border-[#E8C4C4]/70 rounded-full p-1 text-[#8A5A68] hover:text-red-600 shadow-sm"
+                          className="absolute -top-2 -right-2 bg-gaya-cream-light border border-gaya-blush/70 rounded-full p-1 text-gaya-text hover:text-red-600 shadow-sm"
                         >
                           <X size={13} />
                         </button>
-                        <span className="block text-center text-[11px] text-[#8A5A68] mt-1">tersimpan</span>
+                        <span className="block text-center text-[11px] text-gaya-text mt-1">tersimpan</span>
                       </div>
                     ))}
                     {selectedFiles.map((item, index) => (
                       <div key={`selected-${item.file.name}-${index}`} className="relative">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.previewUrl} alt={`Pratinjau gambar baru ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-[#E8C4C4]/70 bg-[#F6EEE8]" />
+                        <img src={item.previewUrl} alt={`Pratinjau gambar baru ${index + 1}`} className="w-24 h-24 object-cover rounded-xl border border-gaya-blush/70 bg-gaya-cream" />
                         <button
                           type="button"
                           aria-label={`Hapus gambar baru ${index + 1}`}
                           onClick={() => removeSelectedFile(index)}
-                          className="absolute -top-2 -right-2 bg-white border border-[#E8C4C4]/70 rounded-full p-1 text-[#8A5A68] hover:text-red-600 shadow-sm"
+                          className="absolute -top-2 -right-2 bg-gaya-cream-light border border-gaya-blush/70 rounded-full p-1 text-gaya-text hover:text-red-600 shadow-sm"
                         >
                           <X size={13} />
                         </button>
-                        <span className="block text-center text-[11px] text-[#8A5A68] mt-1">baru</span>
+                        <span className="block text-center text-[11px] text-gaya-text mt-1">baru</span>
                       </div>
                     ))}
                   </div>
@@ -677,7 +677,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex gap-2 mt-6">
-              <button type="submit" disabled={saving} className="bg-[#6E3447] hover:bg-[#3E1B28] disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+              <button type="submit" disabled={saving} className="bg-gaya-wine hover:bg-gaya-wine-dark disabled:opacity-60 text-gaya-cream-light text-sm font-semibold px-5 py-2.5 rounded-xl transition">
                 {saving
                   ? selectedFiles.length
                     ? "Mengupload gambar & menyimpan..."
@@ -686,7 +686,7 @@ export default function AdminDashboardPage() {
                     ? "Simpan Perubahan"
                     : "Tambah ke Google Sheet"}
               </button>
-              <button type="button" onClick={closeForm} className="bg-white border border-[#E8C4C4]/70 text-sm font-semibold px-5 py-2.5 rounded-xl">
+              <button type="button" onClick={closeForm} className="bg-gaya-cream-light border border-gaya-blush/70 text-sm font-semibold px-5 py-2.5 rounded-xl">
                 Batal
               </button>
             </div>
@@ -695,15 +695,15 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <div className="bg-white border border-[#E8C4C4]/70 rounded-2xl mt-4 overflow-hidden">
-          <div className="p-5 border-b border-[#E8C4C4]/60 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
-            <h2 className="text-lg font-bold">Tabel Produk <span className="text-sm font-normal text-[#8A5A68]">(Google Sheet)</span></h2>
+        <div className="bg-gaya-cream-light border border-gaya-blush/70 rounded-2xl mt-4 overflow-hidden">
+          <div className="p-5 border-b border-gaya-blush/60 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+            <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Tabel Produk <span className="text-sm font-normal text-gaya-text">(Google Sheet)</span></h2>
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A5A68]" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari produk..." className="bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-2 pl-9 pr-3 text-sm outline-none focus:border-[#6E3447] w-full sm:w-56" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gaya-text" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari produk..." className="bg-gaya-cream border border-gaya-blush/70 rounded-xl py-2 pl-9 pr-3 text-sm outline-none focus:border-gaya-gold w-full sm:w-56" />
               </div>
-              <select value={destinationFilter} onChange={(e) => setDestinationFilter(e.target.value as "all" | Destination)} className="bg-[#F6EEE8] border border-[#E8C4C4]/70 rounded-xl py-2 px-3 text-sm outline-none focus:border-[#6E3447]">
+              <select value={destinationFilter} onChange={(e) => setDestinationFilter(e.target.value as "all" | Destination)} className="bg-gaya-cream border border-gaya-blush/70 rounded-xl py-2 px-3 text-sm outline-none focus:border-gaya-gold">
                 <option value="all">Semua tujuan</option>
                 {DESTINATIONS.map((d) => (
                   <option key={d.value} value={d.value}>{d.label}</option>
@@ -715,7 +715,7 @@ export default function AdminDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-[#8A5A68] bg-[#F6EEE8]">
+                <tr className="text-left text-xs uppercase tracking-wide text-gaya-text bg-gaya-cream">
                   <th className="px-5 py-3 font-semibold">Produk</th>
                   <th className="px-5 py-3 font-semibold">Kategori</th>
                   <th className="px-5 py-3 font-semibold">Harga</th>
@@ -726,51 +726,51 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={6} className="px-5 py-10 text-center text-[#8A5A68]">Memuat produk dari Google Sheet...</td></tr>
+                  <tr><td colSpan={6} className="px-5 py-10 text-center text-gaya-text">Memuat produk dari Google Sheet...</td></tr>
                 ) : filteredProducts.length === 0 ? (
-                  <tr><td colSpan={6} className="px-5 py-10 text-center text-[#8A5A68]">
+                  <tr><td colSpan={6} className="px-5 py-10 text-center text-gaya-text">
                     {products.length === 0 ? "Belum ada produk. Tambahkan produk pertama lewat tombol Tambah Produk." : "Tidak ada produk yang cocok dengan pencarian/filter."}
                   </td></tr>
                 ) : (
                   filteredProducts.map((product) => (
-                    <tr key={product.id} className="border-t border-[#E8C4C4]/60">
+                    <tr key={product.id} className="border-t border-gaya-blush/60">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={product.images?.[0] ?? product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-[#F6EEE8] border border-[#E8C4C4]/70" />
+                          <img src={product.images?.[0] ?? product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-gaya-cream border border-gaya-blush/70" />
                           <div>
-                            <p className="font-semibold text-[#3E1B28]">{product.name}</p>
-                            {product.badge && <span className="text-[11px] font-bold text-white bg-[#6E3447] rounded-full px-2 py-0.5">{product.badge}</span>}
+                            <p className="font-semibold text-gaya-wine-dark">{product.name}</p>
+                            {product.badge && <span className="text-[11px] font-bold text-gaya-cream-light bg-gaya-wine rounded-full px-2 py-0.5">{product.badge}</span>}
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3 text-[#8A5A68]">{product.category}</td>
+                      <td className="px-5 py-3 text-gaya-text">{product.category}</td>
                       <td className="px-5 py-3">
-                        <span className="font-bold text-[#6E3447]">{formatPrice(product.price)}</span>
-                        {product.originalPrice && <span className="block text-xs text-[#8A5A68] line-through">{formatPrice(product.originalPrice)}</span>}
+                        <span className="font-bold text-gaya-wine">{formatPrice(product.price)}</span>
+                        {product.originalPrice && <span className="block text-xs text-gaya-text line-through">{formatPrice(product.originalPrice)}</span>}
                       </td>
                       <td className="px-5 py-3">
-                        <span className={`inline-block text-xs font-bold rounded-full px-2.5 py-1 ${DESTINATION_BADGE[product.destination] ?? "bg-[#F6EEE8] text-[#3E1B28]"}`}>
+                        <span className={`inline-block text-xs font-bold rounded-full px-2.5 py-1 ${DESTINATION_BADGE[product.destination] ?? "bg-gaya-cream text-gaya-wine-dark"}`}>
                           {getDestinationLabel(product.destination)}
                         </span>
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-1.5">
-                          <a href={product.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer" className="flex items-center gap-1 text-[#6E3447] font-semibold hover:underline">
+                          <a href={product.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer" className="flex items-center gap-1 text-gaya-wine font-semibold hover:underline">
                             {linkHost(product.affiliateUrl)}
                             <ExternalLink size={14} />
                           </a>
-                          <button type="button" onClick={() => copyLink(product)} aria-label={`Salin link ${product.name}`} className="text-[#8A5A68] hover:text-[#3E1B28]">
+                          <button type="button" onClick={() => copyLink(product)} aria-label={`Salin link ${product.name}`} className="text-gaya-text hover:text-gaya-wine-dark">
                             {copiedId === product.id ? <Check size={15} className="text-green-600" /> : <Copy size={15} />}
                           </button>
                         </div>
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex justify-end gap-1.5">
-                          <button type="button" onClick={() => openEditForm(product)} aria-label={`Edit ${product.name}`} className="flex items-center gap-1 border border-[#E8C4C4]/70 hover:border-[#6E3447] rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => openEditForm(product)} aria-label={`Edit ${product.name}`} className="flex items-center gap-1 border border-gaya-blush/70 hover:border-gaya-gold rounded-lg px-2.5 py-1.5 text-xs font-semibold">
                             <Pencil size={14} /> Edit
                           </button>
-                          <button type="button" onClick={() => setDeleting(product)} aria-label={`Hapus ${product.name}`} className="flex items-center gap-1 border border-[#E8C4C4]/70 text-[#6E3447] hover:bg-[#E8C4C4]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => setDeleting(product)} aria-label={`Hapus ${product.name}`} className="flex items-center gap-1 border border-gaya-blush/70 text-gaya-wine hover:bg-gaya-blush/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
                             <Trash2 size={14} /> Hapus
                           </button>
                         </div>
@@ -783,23 +783,23 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <Link href="/" className="inline-block mt-5 text-sm font-semibold text-[#6E3447] hover:underline">
+        <Link href="/" className="inline-block mt-5 text-sm font-semibold text-gaya-wine hover:underline">
           ← Lihat halaman publik
         </Link>
       </div>
 
       {deleting && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-5">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm">
-            <h2 className="text-lg font-bold">Hapus produk?</h2>
-            <p className="text-sm text-[#8A5A68] mt-2 leading-relaxed">
+          <div className="bg-gaya-cream-light rounded-2xl p-6 w-full max-w-sm">
+            <h2 className="font-cormorant text-2xl font-semibold text-gaya-wine">Hapus produk?</h2>
+            <p className="text-sm text-gaya-text mt-2 leading-relaxed">
               Produk “{deleting.name}” akan dihapus permanen dari Google Sheet dan tidak tampil lagi di etalase.
             </p>
             <div className="flex gap-2 mt-6">
-              <button type="button" disabled={deleteLoading} onClick={handleDelete} className="flex-1 bg-[#6E3447] hover:bg-[#3E1B28] disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl">
+              <button type="button" disabled={deleteLoading} onClick={handleDelete} className="flex-1 bg-gaya-wine hover:bg-gaya-wine-dark disabled:opacity-60 text-gaya-cream-light text-sm font-semibold py-2.5 rounded-xl">
                 {deleteLoading ? "Menghapus..." : "Ya, Hapus"}
               </button>
-              <button type="button" disabled={deleteLoading} onClick={() => setDeleting(null)} className="flex-1 border border-[#E8C4C4]/70 text-sm font-semibold py-2.5 rounded-xl">
+              <button type="button" disabled={deleteLoading} onClick={() => setDeleting(null)} className="flex-1 border border-gaya-blush/70 text-sm font-semibold py-2.5 rounded-xl">
                 Batal
               </button>
             </div>
