@@ -56,7 +56,7 @@ export default async function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 
           <div>
-            <Link href="#home" className="text-2xl font-bold">
+            <Link href="/#home" className="text-2xl font-bold">
               GA<span className="text-[#d76e6b]">YA</span>
             </Link>
 
@@ -83,10 +83,10 @@ export default async function Footer() {
           <div>
             <h3 className="font-bold mb-5">Quick Links</h3>
             <div className="flex flex-col gap-3 text-sm text-gray-600">
-              <Link href="#home">Home</Link>
-              <Link href="#products">Shop</Link>
-              <Link href="#deals">Deals</Link>
-              <Link href="#categories">Kategori</Link>
+              <Link href="/#home">Home</Link>
+              <Link href="/#products">Shop</Link>
+              <Link href="/#deals">Deals</Link>
+              <Link href="/#categories">Kategori</Link>
               <Link href="/tentang-kami">Tentang Kami</Link>
               <Link href="/blog">Blog</Link>
             </div>
@@ -95,10 +95,10 @@ export default async function Footer() {
           <div>
             <h3 className="font-bold mb-5">Kategori</h3>
             <div className="flex flex-col gap-3 text-sm text-gray-600">
-              <Link href="#products">Pakaian Wanita</Link>
-              <Link href="#products">Pakaian Pria</Link>
-              <Link href="#products">Sepatu Wanita</Link>
-              <Link href="#products">Tas Wanita</Link>
+              <Link href="/#products">Pakaian Wanita</Link>
+              <Link href="/#products">Pakaian Pria</Link>
+              <Link href="/#products">Sepatu Wanita</Link>
+              <Link href="/#products">Tas Wanita</Link>
             </div>
           </div>
 
