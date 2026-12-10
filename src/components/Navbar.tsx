@@ -11,7 +11,7 @@ import BrandLogo from "./BrandLogo";
 const navigation = [
   { name: "Home", href: "/#home" },
   { name: "Shop", href: "/#products" },
-  { name: "Deals", href: "/#deals" },
+  { name: "GAYA Kita", href: "/style-your-outfit" },
   { name: "Tentang Kami", href: "/tentang-kami" },
   { name: "Blog", href: "/blog" },
   { name: "Contact", href: "/#contact" },
@@ -25,6 +25,7 @@ export default function Navbar() {
     if (href === "/#home") return pathname === "/";
     if (href === "/tentang-kami") return pathname === "/tentang-kami";
     if (href === "/blog") return pathname.startsWith("/blog");
+    if (href === "/style-your-outfit") return pathname.startsWith("/style-your-outfit");
     return false;
   }
 
