@@ -14,8 +14,8 @@ const navigation = [
   { name: "Home", href: "#home" },
   { name: "Shop", href: "#products" },
   { name: "Deals", href: "#deals" },
-  { name: "About Us", href: "#about" },
-  { name: "Blog", href: "#blog" },
+  { name: "Tentang Kami", href: "/tentang-kami" },
+  { name: "Blog", href: "/blog" },
   { name: "Contact", href: "#contact" },
 ];
 

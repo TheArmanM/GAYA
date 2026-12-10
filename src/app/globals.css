@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Token brand GAYA — dipakai halaman Tentang Kami & Blog.
+   Halaman etalase lama tetap memakai warna existing (tidak diubah). */
+@theme {
+  --color-gaya-blush: #e8c4c4;
+  --color-gaya-rose: #c97b84;
+  --color-gaya-wine: #6e3447;
+  --color-gaya-wine-dark: #3e1b28;
+  --color-gaya-cream: #f6eee8;
+  --color-gaya-cream-light: #fbf6f2;
+  --color-gaya-gold: #b8956a;
+  --color-gaya-gold-light: #d9b98c;
+  --color-gaya-text: #8a5a68;
+  --font-jost: var(--jost);
+  --font-cormorant: var(--cormorant);
+}
+
 :root {
   --background: #fffaf5;
   --foreground: #211d19;
@@ -47,6 +63,50 @@ img {
 
 .font-serif {
   font-family: Georgia, "Times New Roman", serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gaya-gold);
+  outline-offset: 2px;
+}
+
+/* Isi artikel blog: tipografi nyaman dibaca (lebar kolom diatur di halaman). */
+.gaya-article {
+  font-family: var(--font-jost);
+  color: var(--color-gaya-wine-dark);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+.gaya-article p {
+  margin: 0 0 1.35em;
+}
+.gaya-article h2 {
+  font-family: var(--font-cormorant);
+  font-weight: 600;
+  color: var(--color-gaya-wine);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 1.8em 0 0.7em;
+}
+.gaya-article h3 {
+  font-family: var(--font-cormorant);
+  font-weight: 600;
+  color: var(--color-gaya-wine);
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin: 1.5em 0 0.55em;
+}
+.gaya-article ul {
+  margin: 0 0 1.35em;
+  padding-left: 1.3em;
+  list-style: disc;
+}
+.gaya-article li {
+  margin-bottom: 0.45em;
+}
+.gaya-article strong {
+  color: var(--color-gaya-wine);
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import FirebaseAnalytics from "@/components/FirebaseAnalytics";
 import VisitorTracker from "@/components/VisitorTracker";
 
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--jost",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--cormorant",
+  display: "swap",
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "GAYA | Wear Your Confidence",
     template: "%s | GAYA",
@@ -25,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" className={`${jost.variable} ${cormorant.variable}`}>
       <body>
         <FirebaseAnalytics />
         <VisitorTracker />

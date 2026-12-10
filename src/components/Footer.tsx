@@ -87,6 +87,8 @@ export default async function Footer() {
               <Link href="#products">Shop</Link>
               <Link href="#deals">Deals</Link>
               <Link href="#categories">Kategori</Link>
+              <Link href="/tentang-kami">Tentang Kami</Link>
+              <Link href="/blog">Blog</Link>
             </div>
           </div>
 
