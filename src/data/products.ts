@@ -45,7 +45,9 @@ export type Category = {
   id: string;
   name: string;
   slug: string;
-  description: string;
+  // Legacy opsional (Firestore lama). Jumlah produk per kategori kini
+  // dihitung langsung dari data produk, bukan dari field ini.
+  description?: string;
   image: string;
   color: string;
 };
@@ -55,7 +57,7 @@ export const categories: Category[] = [
     id: "1",
     name: "Women Dresses",
     slug: "dress",
-    description: "120+ Items",
+
     image:
       "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500",
     color: "#FFF0D9",
@@ -64,7 +66,7 @@ export const categories: Category[] = [
     id: "2",
     name: "Tops & T-shirts",
     slug: "tops",
-    description: "150+ Items",
+
     image:
       "https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=500",
     color: "#FBE4E0",
@@ -73,7 +75,7 @@ export const categories: Category[] = [
     id: "3",
     name: "Denim Wear",
     slug: "denim",
-    description: "80+ Items",
+
     image:
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=500",
     color: "#E0EFE4",
@@ -82,7 +84,7 @@ export const categories: Category[] = [
     id: "4",
     name: "Shoes & Footwear",
     slug: "shoes",
-    description: "100+ Items",
+
     image:
       "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500",
     color: "#FCE4E5",
@@ -91,7 +93,7 @@ export const categories: Category[] = [
     id: "5",
     name: "Bags & Accessories",
     slug: "bags",
-    description: "90+ Items",
+
     image:
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500",
     color: "#F1E4EF",

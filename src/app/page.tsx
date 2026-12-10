@@ -22,7 +22,7 @@ export default async function Home() {
       <Features />
 
       {/* Product Categories */}
-      <Categories />
+      <Categories products={products} />
 
       {/* New Arrivals */}
       <ProductSection initialProducts={products} />
