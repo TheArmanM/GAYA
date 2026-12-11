@@ -91,11 +91,14 @@ export default function ProductModal({ product, onClose }: Props) {
 
         <div className="flex flex-col p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            {product.badge && (
-              <span className="rounded-full bg-[#6E3447] px-3 py-1 text-[10px] font-bold text-white">
-                {product.badge}
+            {product.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-gaya-wine px-3 py-1 text-[10px] font-bold text-gaya-cream-light"
+              >
+                {tag}
               </span>
-            )}
+            ))}
             <span className="rounded-full bg-[#F6EEE8] px-3 py-1 text-[10px] font-semibold text-[#8A5A68]">
               {product.marketplace}
             </span>

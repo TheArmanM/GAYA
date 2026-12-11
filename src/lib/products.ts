@@ -3,14 +3,41 @@ import { db, isFirebaseConfigured } from "./firebase";
 import {
   categories as fallbackCategories,
   destinationFromMarketplace,
+  PRODUCT_TAGS,
   products as fallbackProducts,
   type Category,
   type Product,
+  type ProductTag,
 } from "@/data/products";
 
 function toNumber(value: unknown): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
+}
+
+function parseTags(value: unknown): ProductTag[] {
+  let raw: string[] = [];
+  if (Array.isArray(value)) {
+    raw = value.map((v) => String(v).trim()).filter(Boolean);
+  } else if (typeof value === "string" && value.trim()) {
+    const t = value.trim();
+    if (t.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(t) as unknown;
+        if (Array.isArray(parsed)) {
+          raw = parsed.map((v) => String(v).trim()).filter(Boolean);
+        }
+      } catch {
+        raw = [];
+      }
+    } else {
+      raw = t.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  const valid = raw
+    .map((tag) => (tag === "Popular" ? "Populer" : tag))
+    .filter((t): t is ProductTag => (PRODUCT_TAGS as readonly string[]).includes(t));
+  return [...new Set(valid)];
 }
 
 function sortById<T extends { id: string }>(items: T[]): T[] {
@@ -48,7 +75,7 @@ export async function fetchProducts(): Promise<Product[]> {
           : data.image
             ? [String(data.image)]
             : [],
-        badge: data.badge ? String(data.badge) : undefined,
+        tags: parseTags(data.badge),
         marketplace: String(data.marketplace ?? ""),
         destination: destinationFromMarketplace(
           String(data.marketplace ?? data.destination ?? ""),

@@ -3,9 +3,11 @@ import {
   destinationFromMarketplace,
   getDestinationLabel,
   isDestination,
+  PRODUCT_TAGS,
   products as fallbackProducts,
   type Destination,
   type Product,
+  type ProductTag,
 } from "@/data/products";
 import { looks as fallbackLooks } from "@/data/looks";
 
@@ -25,7 +27,7 @@ export type ProductInput = {
   category: string;
   image: string;
   images: string[];
-  badge?: string;
+  tags: ProductTag[];
   destination: Destination;
   affiliateUrl: string;
 };
@@ -48,6 +50,31 @@ function parseImagesCell(value: unknown): string[] {
     }
   }
   return [];
+}
+
+function parseTagsCell(value: unknown): ProductTag[] {
+  let raw: string[] = [];
+  if (Array.isArray(value)) {
+    raw = value.map((v) => String(v).trim()).filter(Boolean);
+  } else if (typeof value === "string" && value.trim()) {
+    const t = value.trim();
+    if (t.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(t) as unknown;
+        if (Array.isArray(parsed)) {
+          raw = parsed.map((v) => String(v).trim()).filter(Boolean);
+        }
+      } catch {
+        raw = [];
+      }
+    } else {
+      raw = t.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  const valid = raw
+    .map((tag) => (tag === "Popular" ? "Populer" : tag))
+    .filter((t): t is ProductTag => (PRODUCT_TAGS as readonly string[]).includes(t));
+  return [...new Set(valid)];
 }
 
 export function normalizeSheetProduct(row: RawRow): Product {
@@ -76,7 +103,7 @@ export function normalizeSheetProduct(row: RawRow): Product {
     category: String(row.category ?? ""),
     image: images[0] ?? image,
     images: images.length ? images : image ? [image] : [],
-    badge: row.badge ? String(row.badge) : undefined,
+    tags: parseTagsCell(row.badge),
     marketplace: getDestinationLabel(destination),
     destination,
     affiliateUrl: String(row.affiliateUrl ?? "#"),
@@ -121,7 +148,7 @@ export function parseProductInput(body: unknown): ProductInput {
     category: String(b.category ?? "").trim(),
     image: images[0],
     images,
-    badge: b.badge ? String(b.badge).trim() : undefined,
+    tags: parseTagsCell(b.tags ?? b.badge),
     destination: b.destination,
     affiliateUrl,
   };
@@ -160,7 +187,7 @@ function inputToParams(input: ProductInput): Record<string, string> {
     // kolom image — kirim gabungan baris-baru agar multi-gambar tidak hilang.
     image: input.images.join("\n"),
     images: JSON.stringify(input.images),
-    badge: input.badge ?? "",
+    badge: JSON.stringify(input.tags ?? []),
     destination: input.destination,
     affiliateUrl: input.affiliateUrl,
   };

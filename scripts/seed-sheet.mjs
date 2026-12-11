@@ -54,7 +54,7 @@ async function sheetAction(action, params = {}) {
 
 let created = 0;
 for (const product of products) {
-  const { id, marketplace, ...rest } = product;
+  const { id, marketplace, tags, ...rest } = product;
   try {
     await sheetAction("create", {
       id,
@@ -62,7 +62,7 @@ for (const product of products) {
       images: JSON.stringify(product.images ?? [product.image]),
       price: String(rest.price),
       originalPrice: rest.originalPrice == null ? "" : String(rest.originalPrice),
-      badge: rest.badge ?? "",
+      badge: JSON.stringify(Array.isArray(tags) ? tags : []),
     });
     created += 1;
     console.log(`products/${id}: ${product.name} (${product.destination})`);

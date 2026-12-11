@@ -25,10 +25,17 @@ export default function ProductCard({ product }: Props) {
         aria-label={`Lihat detail ${product.name}`}
         className="relative block w-full cursor-pointer overflow-hidden bg-[#F6EEE8] text-left"
       >
-        {product.badge && (
-          <span className="absolute left-2 top-2 z-10 rounded-full bg-[#6E3447] px-2.5 py-0.5 text-[10px] font-bold text-white">
-            {product.badge}
-          </span>
+        {product.tags.length > 0 && (
+          <div className="absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
+            {product.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-gaya-wine px-2.5 py-0.5 text-[10px] font-bold text-gaya-cream-light"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         )}
 
         <img

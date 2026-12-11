@@ -30,8 +30,10 @@ import {
   categories,
   DESTINATIONS,
   getDestinationLabel,
+  PRODUCT_TAGS,
   type Destination,
   type Product,
+  type ProductTag,
 } from "@/data/products";
 
 type Bundle = {
@@ -65,6 +67,7 @@ type ProductForm = {
   price: string;
   category: string;
   destination: Destination;
+  tags: ProductTag[];
   affiliateUrl: string;
 };
 
@@ -78,6 +81,7 @@ const emptyForm: ProductForm = {
   price: "",
   category: categories[0]?.slug ?? "",
   destination: "shopee",
+  tags: [],
   affiliateUrl: "",
 };
 
@@ -416,6 +420,7 @@ export default function AdminDashboardPage() {
       price: String(product.price),
       category: product.category,
       destination: product.destination,
+      tags: product.tags ?? [],
       affiliateUrl: product.affiliateUrl,
     });
     setExistingImages(product.images?.length ? product.images : product.image ? [product.image] : []);
@@ -465,6 +470,15 @@ export default function AdminDashboardPage() {
     );
   }
 
+  function toggleTag(tag: ProductTag) {
+    setForm((prev) => ({
+      ...prev,
+      tags: prev.tags.includes(tag)
+        ? prev.tags.filter((t) => t !== tag)
+        : [...prev.tags, tag],
+    }));
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -487,12 +501,12 @@ export default function AdminDashboardPage() {
       const payload = {
         name: form.name.trim(),
         price: Number(form.price),
-        // Field di luar form (harga coret/badge produk lama) dipertahankan saat edit.
+        // Harga coret lama di luar form dipertahankan saat edit.
         originalPrice: editingProduct?.originalPrice,
         category: form.category,
         image: finalImages[0],
         images: finalImages,
-        badge: editingProduct?.badge,
+        tags: form.tags,
         destination: form.destination,
         affiliateUrl: form.affiliateUrl.trim(),
       };
@@ -721,14 +735,6 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={openCreateForm}
-              className="flex items-center gap-2 bg-gaya-wine hover:bg-gaya-wine-dark text-gaya-cream-light text-sm font-semibold px-4 py-2.5 rounded-full transition"
-            >
-              <Plus size={16} />
-              Tambah Produk
-            </button>
-            <button
-              type="button"
               onClick={handleLogout}
               className="flex items-center gap-2 bg-gaya-cream-light border border-gaya-blush/70 hover:border-gaya-gold text-sm font-semibold px-4 py-2.5 rounded-full transition"
             >
@@ -859,6 +865,32 @@ export default function AdminDashboardPage() {
                   ))}
                 </select>
               </div>
+              <div>
+                <span className={labelClass}>Tag produk</span>
+                <div className="flex flex-wrap gap-2">
+                  {PRODUCT_TAGS.map((tag) => {
+                    const active = form.tags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleTag(tag)}
+                        className={`inline-flex min-h-[40px] items-center rounded-full border px-4 text-sm font-semibold transition ${
+                          active
+                            ? "border-gaya-wine bg-gaya-wine text-gaya-cream-light"
+                            : "border-gaya-blush/70 bg-gaya-cream text-gaya-wine hover:border-gaya-gold"
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-xs text-gaya-text">
+                  Boleh pilih lebih dari satu tag (mis. Hot + Sale).
+                </p>
+              </div>
               <div className="sm:col-span-2">
                 <span className={labelClass}>
                   Upload gambar {editingId ? "(total 1-4 gambar)" : "(minimal 3, maksimal 4 gambar)"}
@@ -959,6 +991,14 @@ export default function AdminDashboardPage() {
                   <option key={d.value} value={d.value}>{d.label}</option>
                 ))}
               </select>
+              <button
+                type="button"
+                onClick={openCreateForm}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-gaya-wine px-4 text-sm font-semibold text-gaya-cream-light transition hover:bg-gaya-wine-dark"
+              >
+                <Plus size={16} />
+                Tambah Produk
+              </button>
             </div>
           </div>
 
@@ -990,7 +1030,13 @@ export default function AdminDashboardPage() {
                           <img src={product.images?.[0] ?? product.image} alt={product.name} className="w-11 h-11 rounded-lg object-cover bg-gaya-cream border border-gaya-blush/70" />
                           <div>
                             <p className="font-semibold text-gaya-wine-dark">{product.name}</p>
-                            {product.badge && <span className="text-[11px] font-bold text-gaya-cream-light bg-gaya-wine rounded-full px-2 py-0.5">{product.badge}</span>}
+                            {product.tags.length > 0 && (
+                              <span className="mt-0.5 flex flex-wrap gap-1">
+                                {product.tags.map((tag) => (
+                                  <span key={tag} className="rounded-full bg-gaya-wine px-2 py-0.5 text-[11px] font-bold text-gaya-cream-light">{tag}</span>
+                                ))}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>

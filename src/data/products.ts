@@ -27,6 +27,10 @@ export function destinationFromMarketplace(marketplace: string): Destination {
   return "lynk.id";
 }
 
+/** Tag produk yang bisa dipilih admin (badge di kartu & popup). */
+export const PRODUCT_TAGS = ["Hot", "New", "Populer", "Sale"] as const;
+export type ProductTag = (typeof PRODUCT_TAGS)[number];
+
 export type Product = {
   id: string;
   name: string;
@@ -35,7 +39,7 @@ export type Product = {
   category: string;
   image: string;
   images: string[];
-  badge?: string;
+  tags: ProductTag[];
   marketplace: string;
   destination: Destination;
   affiliateUrl: string;
@@ -169,7 +173,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600",
     images: ["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600"],
-    badge: "New",
+    tags: ["New"],
     marketplace: "Shopee",
     destination: "shopee",
     affiliateUrl: "https://example.com/ganti-link-affiliate-1",
@@ -183,7 +187,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600",
     images: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=600"],
-    badge: "Hot",
+    tags: ["Hot"],
     marketplace: "TikTok Shop",
     destination: "tiktok",
     affiliateUrl: "https://example.com/ganti-link-affiliate-2",
@@ -197,7 +201,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600",
     images: ["https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=600"],
-    badge: "New",
+    tags: ["New"],
     marketplace: "Tokopedia",
     destination: "lynk.id",
     affiliateUrl: "https://example.com/ganti-link-affiliate-3",
@@ -211,7 +215,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600",
     images: ["https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600"],
-    badge: "Sale",
+    tags: ["Sale"],
     marketplace: "Shopee",
     destination: "shopee",
     affiliateUrl: "https://example.com/ganti-link-affiliate-4",
@@ -225,7 +229,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600",
     images: ["https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=600"],
-    badge: "Popular",
+    tags: ["Populer"],
     marketplace: "Lazada",
     destination: "lynk.id",
     affiliateUrl: "https://example.com/ganti-link-affiliate-5",
@@ -239,7 +243,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
     images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"],
-    badge: "Hot",
+    tags: ["Hot"],
     marketplace: "Shopee",
     destination: "shopee",
     affiliateUrl: "https://example.com/ganti-link-affiliate-6",
@@ -253,7 +257,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",
     images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600"],
-    badge: "New",
+    tags: ["New"],
     marketplace: "Tokopedia",
     destination: "lynk.id",
     affiliateUrl: "https://example.com/ganti-link-affiliate-7",
@@ -267,7 +271,7 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
     images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600"],
-    badge: "Sale",
+    tags: ["Sale"],
     marketplace: "TikTok Shop",
     destination: "tiktok",
     affiliateUrl: "https://example.com/ganti-link-affiliate-8",
