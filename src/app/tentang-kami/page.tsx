@@ -149,32 +149,28 @@ export default function AboutPage() {
             </h2>
             <div className="mt-8 space-y-5 text-[17px] leading-relaxed">
               <p>
-                Semuanya bermula dari masa kecil saya. Saya suka bermain boneka, dan bukan
-                sekadar memainkannya: saya membuatkan baju untuk mereka dari kain perca dan
-                kain bekas yang sudah tidak terpakai. Di sela-sela itu, buku gambar saya
-                penuh dengan sketsa baju. Setiap kali selesai menggambar, saya selalu
-                membayangkan seperti apa rasanya kalau desain itu menjadi baju sungguhan.
+                GAYA berawal dari masa kecil saya. Saya gemar bermain boneka dan membuatkan
+                baju untuk mereka dari kain perca dan kain bekas, sambil memenuhi buku
+                gambar dengan sketsa busana. Setiap kali selesai menggambar, saya
+                membayangkan desain itu menjadi pakaian sungguhan.
               </p>
               <p>
-                Rasa suka itu tidak pernah benar-benar hilang. Dari situlah mimpi saya
-                tumbuh: suatu hari punya brand baju sendiri. GAYA adalah langkah
-                pertamanya. Make up hadir sebagai pelengkap, karena gaya yang utuh tidak
-                hanya soal pakaian, tetapi juga bagaimana kamu merasa percaya diri saat
-                memakainya.
+                Kecintaan itu tidak pernah hilang. Dari sanalah tumbuh mimpi untuk
+                memiliki brand pakaian sendiri, dan GAYA adalah langkah pertamanya. Make
+                up hadir sebagai pelengkap, karena gaya yang utuh bukan hanya tentang apa
+                yang dikenakan, tetapi juga tentang rasa percaya diri saat mengenakannya.
               </p>
               <p>
-                GAYA dibuat untuk Gen Z, dari yang masih remaja sampai yang sudah berumah
-                tangga. Kami mengenal kebingungannya: ingin membeli baju, tetapi di Shopee
-                dan toko online lainnya pilihannya terlalu banyak. Berjam-jam menggulir
-                layar, akhirnya tidak jadi beli apa-apa.
+                GAYA dibuat untuk Gen Z, dari usia remaja hingga yang sudah berumah
+                tangga. Banyak dari kita pernah ingin membeli pakaian, tetapi justru
+                kewalahan oleh begitu banyaknya pilihan di marketplace dan toko online.
               </p>
               <p>
-                Karena itu GAYA hadir sebagai etalase produk pilihan, lengkap dengan
-                rekomendasi outfit yang memadukan beberapa produk menjadi satu tampilan
-                utuh: siap dipakai untuk OOTD, tampil keren, dan enak difoto. Kamu tidak
-                perlu lagi memikirkan cara memadukannya sendiri. Satu hal kecil yang kami
-                jaga di setiap pilihan: kepercayaanmu. Kami hanya merekomendasikan produk
-                yang menurut kami layak dipertimbangkan.
+                Karena itu GAYA menghadirkan etalase produk pilihan dengan rekomendasi
+                outfit yang memadukan beberapa produk menjadi satu tampilan utuh, siap
+                dipakai untuk OOTD dan layak difoto. Satu hal yang kami jaga di setiap
+                pilihan adalah kepercayaanmu: kami berusaha merekomendasikan produk yang
+                benar-benar layak dipertimbangkan.
               </p>
             </div>
           </div>
