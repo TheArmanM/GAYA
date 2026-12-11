@@ -39,7 +39,7 @@ const organizationJsonLd = {
   logo: `${SITE_URL}/logo/gaya-logo-utama.png`,
   sameAs: [
     "https://www.instagram.com/[username]",
-    "https://www.tiktok.com/@[username]",
+    "https://www.tiktok.com/@1minute_knowleding",
   ],
 };
 
@@ -149,14 +149,32 @@ export default function AboutPage() {
             </h2>
             <div className="mt-8 space-y-5 text-[17px] leading-relaxed">
               <p>
-                [ISI CERITA BRAND ANDA — ceritakan awal mula GAYA lahir:
-                kebingungan apa yang kamu alami saat memilih make up atau
-                pakaian, dan mengapa kamu memutuskan untuk memulainya.]
+                Semuanya bermula dari masa kecil saya. Saya suka bermain boneka, dan bukan
+                sekadar memainkannya: saya membuatkan baju untuk mereka dari kain perca dan
+                kain bekas yang sudah tidak terpakai. Di sela-sela itu, buku gambar saya
+                penuh dengan sketsa baju. Setiap kali selesai menggambar, saya selalu
+                membayangkan seperti apa rasanya kalau desain itu menjadi baju sungguhan.
               </p>
               <p>
-                [ISI CERITA BRAND ANDA — ceritakan arah GAYA hari ini:
-                untuk siapa GAYA dibuat, dan hal kecil apa yang ingin kamu
-                jaga di setiap pilihan produk.]
+                Rasa suka itu tidak pernah benar-benar hilang. Dari situlah mimpi saya
+                tumbuh: suatu hari punya brand baju sendiri. GAYA adalah langkah
+                pertamanya. Make up hadir sebagai pelengkap, karena gaya yang utuh tidak
+                hanya soal pakaian, tetapi juga bagaimana kamu merasa percaya diri saat
+                memakainya.
+              </p>
+              <p>
+                GAYA dibuat untuk Gen Z, dari yang masih remaja sampai yang sudah berumah
+                tangga. Kami mengenal kebingungannya: ingin membeli baju, tetapi di Shopee
+                dan toko online lainnya pilihannya terlalu banyak. Berjam-jam menggulir
+                layar, akhirnya tidak jadi beli apa-apa.
+              </p>
+              <p>
+                Karena itu GAYA hadir sebagai etalase produk pilihan, lengkap dengan
+                rekomendasi outfit yang memadukan beberapa produk menjadi satu tampilan
+                utuh: siap dipakai untuk OOTD, tampil keren, dan enak difoto. Kamu tidak
+                perlu lagi memikirkan cara memadukannya sendiri. Satu hal kecil yang kami
+                jaga di setiap pilihan: kepercayaanmu. Kami hanya merekomendasikan produk
+                yang menurut kami layak dipertimbangkan.
               </p>
             </div>
           </div>
@@ -313,13 +331,13 @@ export default function AboutPage() {
               Instagram [@instagram]
             </a>
             <a
-              href="https://www.tiktok.com/"
+              href="https://www.tiktok.com/@1minute_knowleding"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center rounded-full border border-gaya-blush bg-gaya-cream-light px-6 text-sm font-medium text-gaya-wine transition hover:border-gaya-gold"
-              aria-label="TikTok GAYA (placeholder)"
+              aria-label="TikTok GAYA: @1minute_knowleding"
             >
-              TikTok [@tiktok]
+              TikTok @1minute_knowleding
             </a>
           </div>
         </section>
