@@ -335,9 +335,9 @@ export default function AboutPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center rounded-full border border-gaya-blush bg-gaya-cream-light px-6 text-sm font-medium text-gaya-wine transition hover:border-gaya-gold"
-              aria-label="TikTok GAYA: @1minute_knowleding"
+              aria-label="TikTok GAYA"
             >
-              TikTok @1minute_knowleding
+              TikTok
             </a>
           </div>
         </section>
