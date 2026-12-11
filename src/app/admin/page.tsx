@@ -997,7 +997,6 @@ export default function AdminDashboardPage() {
                       <td className="px-5 py-3 text-gaya-text">{product.category}</td>
                       <td className="px-5 py-3">
                         <span className="font-bold text-gaya-wine">{formatPrice(product.price)}</span>
-                        {product.originalPrice && <span className="block text-xs text-gaya-text line-through">{formatPrice(product.originalPrice)}</span>}
                       </td>
                       <td className="px-5 py-3">
                         <span className={`inline-block text-xs font-bold rounded-full px-2.5 py-1 ${DESTINATION_BADGE[product.destination] ?? "bg-gaya-cream text-gaya-wine-dark"}`}>

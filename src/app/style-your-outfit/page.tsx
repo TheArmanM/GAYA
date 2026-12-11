@@ -58,11 +58,6 @@ function ProductRow({ item }: { item: ResolvedBundleItem }) {
     );
   }
 
-  const discount =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round((1 - product.price / product.originalPrice) * 100)
-      : 0;
-
   return (
     <li>
       <a
@@ -91,16 +86,6 @@ function ProductRow({ item }: { item: ResolvedBundleItem }) {
             <span className="font-bold text-gaya-wine-dark">
               Rp{product.price.toLocaleString("id-ID")}
             </span>
-            {product.originalPrice && (
-              <span className="text-gaya-text line-through">
-                Rp{product.originalPrice.toLocaleString("id-ID")}
-              </span>
-            )}
-            {discount > 0 && (
-              <span className="rounded-full bg-gaya-blush/60 px-2 py-0.5 text-[11px] font-bold text-gaya-wine">
-                -{discount}%
-              </span>
-            )}
             <span className="text-gaya-text">di {product.marketplace}</span>
           </span>
         </span>

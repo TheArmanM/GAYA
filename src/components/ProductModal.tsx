@@ -32,10 +32,6 @@ export default function ProductModal({ product, onClose }: Props) {
     };
   }, [onClose]);
 
-  const discount =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round((1 - product.price / product.originalPrice) * 100)
-      : 0;
   const categoryName =
     categories.find((c) => c.slug === product.category)?.name ?? product.category;
 
@@ -100,11 +96,6 @@ export default function ProductModal({ product, onClose }: Props) {
                 {product.badge}
               </span>
             )}
-            {discount > 0 && (
-              <span className="rounded-full bg-[#E8C4C4]/40 px-3 py-1 text-[10px] font-bold text-[#6E3447]">
-                Hemat {discount}%
-              </span>
-            )}
             <span className="rounded-full bg-[#F6EEE8] px-3 py-1 text-[10px] font-semibold text-[#8A5A68]">
               {product.marketplace}
             </span>
@@ -122,11 +113,6 @@ export default function ProductModal({ product, onClose }: Props) {
             <p className="text-2xl font-bold text-[#6E3447]">
               Rp{product.price.toLocaleString("id-ID")}
             </p>
-            {product.originalPrice && (
-              <p className="text-sm text-[#8A5A68] line-through">
-                Rp{product.originalPrice.toLocaleString("id-ID")}
-              </p>
-            )}
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[#8A5A68]">

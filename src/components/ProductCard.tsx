@@ -74,12 +74,6 @@ export default function ProductCard({ product }: Props) {
           <p className="text-[13px] font-bold text-[#6E3447]">
             Rp{product.price.toLocaleString("id-ID")}
           </p>
-
-          {product.originalPrice && (
-            <p className="text-[#8A5A68] text-xs line-through">
-              Rp{product.originalPrice.toLocaleString("id-ID")}
-            </p>
-          )}
         </div>
 
         <a
