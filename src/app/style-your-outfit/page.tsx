@@ -9,7 +9,7 @@ import {
   type ResolvedBundleItem,
 } from "@/lib/server/sheet";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gayaaffiliatestore.vercel.app";
 
 export const metadata: Metadata = {
   title: "GAYA Kita — Style Your Outfit",

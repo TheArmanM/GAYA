@@ -14,7 +14,7 @@ import {
 } from "@/lib/blog";
 import { formatTanggal } from "@/lib/format";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gayaaffiliatestore.vercel.app";
 
 type Props = {
   params: Promise<{ slug: string }>;

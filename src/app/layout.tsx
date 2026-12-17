@@ -18,7 +18,7 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gayaaffiliatestore.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -30,11 +30,35 @@ export const metadata: Metadata = {
     "Discover your everyday style. Temukan koleksi fashion dan produk pilihan dari berbagai marketplace melalui GAYA.",
   keywords: [
     "GAYA",
+    "gayaaffiliatestore",
     "fashion wanita",
     "affiliate fashion",
     "produk fashion",
     "fashion online",
+    "etalase fashion",
   ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: siteUrl,
+    siteName: "GAYA",
+    title: "GAYA | Style & Beauty",
+    description:
+      "Temukan koleksi fashion dan produk pilihan dari berbagai marketplace melalui GAYA.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GAYA | Style & Beauty",
+    description:
+      "Temukan koleksi fashion dan produk pilihan dari berbagai marketplace melalui GAYA.",
+  },
 };
 
 export default function RootLayout({
