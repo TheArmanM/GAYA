@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { categories, type Product } from "@/data/products";
 import ProductCard from "./ProductCard";
+import { productSlugs } from "@/lib/product-slug";
 
 type Props = {
   initialProducts: Product[];
@@ -12,6 +13,7 @@ type Props = {
 export default function ProductSection({ initialProducts }: Props) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
+  const slugs = useMemo(() => productSlugs(initialProducts), [initialProducts]);
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((product) => {
@@ -103,7 +105,7 @@ export default function ProductSection({ initialProducts }: Props) {
       {filteredProducts.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} slug={slugs.get(product.id)} />
           ))}
         </div>
       ) : (
