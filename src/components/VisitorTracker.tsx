@@ -33,7 +33,7 @@ function getOrCreateVisitorId(): string {
 
 export default function VisitorTracker() {
   useEffect(() => {
-    if (window.location.pathname.startsWith("/admin")) return;
+    if (window.location.pathname.startsWith("/singdue")) return;
 
     const today = jakartaToday();
     if (window.localStorage.getItem(VISITED_DATE_KEY) === today) return;
