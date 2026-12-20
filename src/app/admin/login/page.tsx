@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
       // yang mengikat dilakukan di server (/api/admin/*) dan rules.
       await signInWithEmailAndPassword(auth, cleanEmail, password);
 
-      router.push("/admin");
+      router.push("/singdue");
       router.refresh();
     } catch (err) {
       const code =
