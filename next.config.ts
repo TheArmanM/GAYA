@@ -12,6 +12,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Form Kirim Link Affiliate online (antrean di VPS) disajikan di domain
+  // GAYA sendiri: gayaaffiliatestore.vercel.app/kirim-link
+  async rewrites() {
+    return [
+      {
+        source: "/kirim-link",
+        destination: "https://creatorflowapp.online/kirim-link",
+      },
+      {
+        source: "/kirim-link/:path*",
+        destination: "https://creatorflowapp.online/kirim-link/:path*",
+      },
+    ];
+  },
 };
 
 export default nextConfig;
