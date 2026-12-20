@@ -321,14 +321,14 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!auth) {
-      router.replace("/admin/login");
+      router.replace("/singdue/login");
       return;
     }
     const authInstance = auth;
 
     const unsubscribe = onAuthStateChanged(authInstance, (currentUser) => {
       if (!currentUser) {
-        router.replace("/admin/login");
+        router.replace("/singdue/login");
         return;
       }
       setUser(currentUser);
@@ -694,7 +694,7 @@ export default function AdminDashboardPage() {
 
   async function handleLogout() {
     if (auth) await signOut(auth);
-    router.push("/admin/login");
+    router.push("/singdue/login");
     router.refresh();
   }
 
