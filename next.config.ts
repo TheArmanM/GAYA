@@ -13,16 +13,16 @@ const nextConfig: NextConfig = {
     },
   },
   // Halaman tersembunyi disajikan di domain GAYA sendiri:
-  // /kirim-link = form Kirim Link Affiliate online (antrean di VPS),
+  // /nitip = form Kirim Link Affiliate online (antrean di VPS),
   // /singdue = dashboard/login admin (route aslinya tetap src/app/admin).
   async rewrites() {
     return [
       {
-        source: "/kirim-link",
+        source: "/nitip",
         destination: "https://creatorflowapp.online/kirim-link",
       },
       {
-        source: "/kirim-link/:path*",
+        source: "/nitip/:path*",
         destination: "https://creatorflowapp.online/kirim-link/:path*",
       },
       {
@@ -45,6 +45,16 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/admin/:path*",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/kirim-link",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/kirim-link/:path*",
         destination: "/",
         permanent: false,
       },
