@@ -12,8 +12,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Form Kirim Link Affiliate online (antrean di VPS) disajikan di domain
-  // GAYA sendiri: gayaaffiliatestore.vercel.app/kirim-link
+  // Halaman tersembunyi disajikan di domain GAYA sendiri:
+  // /kirim-link = form Kirim Link Affiliate online (antrean di VPS),
+  // /singdue = dashboard/login admin (route aslinya tetap src/app/admin).
   async rewrites() {
     return [
       {
@@ -23,6 +24,29 @@ const nextConfig: NextConfig = {
       {
         source: "/kirim-link/:path*",
         destination: "https://creatorflowapp.online/kirim-link/:path*",
+      },
+      {
+        source: "/singdue",
+        destination: "/admin",
+      },
+      {
+        source: "/singdue/:path*",
+        destination: "/admin/:path*",
+      },
+    ];
+  },
+  // Alamat admin lama ditutup supaya tidak ketemu pemindai path.
+  async redirects() {
+    return [
+      {
+        source: "/admin",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/admin/:path*",
+        destination: "/",
+        permanent: false,
       },
     ];
   },
