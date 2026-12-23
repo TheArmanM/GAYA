@@ -72,6 +72,10 @@ function escapeHtml(s: string): string {
 
 function inlineMd(s: string): string {
   return escapeHtml(s)
+    .replace(
+      /\[([^\]]+)\]\((\/[^)\s]+)\)/g,
+      '<a href="$2" class="font-medium text-gaya-wine underline decoration-gaya-blush underline-offset-4 transition hover:decoration-gaya-wine">$1</a>',
+    )
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
 }
