@@ -41,7 +41,7 @@ function ProductRow({ item }: { item: ResolvedBundleItem }) {
 
   if (!product) {
     return (
-      <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-gaya-blush px-4 py-3">
+      <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-gaya-blush bg-gaya-cream-light/60 px-4 py-3">
         <p className="min-w-0 text-sm text-gaya-text">
           <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-gaya-gold">
             {item.role}
@@ -64,7 +64,7 @@ function ProductRow({ item }: { item: ResolvedBundleItem }) {
         href={product.affiliateUrl}
         target="_blank"
         rel="noopener noreferrer sponsored"
-        className="group flex items-center gap-3 rounded-2xl border border-gaya-blush/70 bg-gaya-cream-light p-2.5 transition duration-200 hover:translate-x-[3px] hover:border-gaya-wine min-[421px]:gap-4"
+        className="group flex items-center gap-3 rounded-2xl border border-gaya-blush/70 bg-gaya-cream-light p-2.5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-gaya-wine hover:shadow-md min-[421px]:gap-4"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -126,17 +126,34 @@ function LookSection({
       >
         <figure className={`relative min-w-0 ${flip ? "min-[820px]:order-2" : ""}`}>
           <div className="relative min-[820px]:sticky min-[820px]:top-24">
-            {coverSrc && (
+            <div
+              aria-hidden="true"
+              className="absolute -inset-2 rounded-[28px] border border-gaya-blush/70 sm:-inset-3"
+            />
+            {coverSrc ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={coverSrc}
                 alt={bundle.coverAlt}
                 width={1000}
                 height={1250}
-                className="aspect-[4/3] w-full rounded-[20px] object-cover min-[820px]:aspect-[4/5]"
+                className="relative aspect-[4/3] w-full rounded-[20px] object-cover shadow-[0_24px_50px_-24px_rgba(62,27,40,0.45)] min-[820px]:aspect-[4/5]"
               />
+            ) : (
+              <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-[20px] bg-gradient-to-br from-gaya-blush/60 via-gaya-cream-light to-gaya-gold-light/40 px-6 text-center shadow-[0_24px_50px_-24px_rgba(62,27,40,0.45)] min-[820px]:aspect-[4/5]">
+                <span className="text-gaya-gold">
+                  <GoldSparkle className="h-8 w-8" />
+                </span>
+                <p className="font-cormorant text-2xl font-semibold text-gaya-wine">
+                  {bundle.name}
+                </p>
+                <p className="max-w-[30ch] text-sm leading-relaxed text-gaya-text">
+                  Foto look ini menyusul — padu padannya sudah bisa kamu
+                  lihat di daftar produk.
+                </p>
+              </div>
             )}
-            <span className="absolute left-4 top-4 rounded-full bg-gaya-wine/90 px-3 py-1 text-xs font-bold text-gaya-cream-light">
+            <span className="absolute left-4 top-4 rounded-full bg-gaya-wine/90 px-3 py-1 text-xs font-bold text-gaya-cream-light shadow">
               Look {index + 1}
             </span>
           </div>
@@ -159,7 +176,7 @@ function LookSection({
           </ul>
 
           {priced.length > 0 && (
-            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2 border-t border-gaya-blush/70 pt-4">
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-gaya-blush/70 bg-gaya-cream-light px-4 py-3.5">
               <p className="text-sm text-gaya-text">
                 Estimasi total {priced.length} produk, harga mengikuti marketplace
               </p>
@@ -206,19 +223,31 @@ export default async function StyleYourOutfitPage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <header className="py-12 min-[820px]:py-16">
-          <p className="text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
+        <header className="relative mt-6 overflow-hidden rounded-[28px] border border-gaya-blush/70 bg-gradient-to-br from-gaya-cream-light via-gaya-cream to-gaya-blush/40 px-6 py-12 shadow-[0_24px_50px_-32px_rgba(62,27,40,0.45)] sm:px-10 min-[820px]:py-16">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-10 text-gaya-blush/50"
+          >
+            <GoldSparkle className="h-44 w-44" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-14 right-24 text-gaya-gold-light/40"
+          >
+            <GoldSparkle className="h-28 w-28" />
+          </span>
+          <p className="relative text-xs font-medium uppercase tracking-[0.35em] text-gaya-text">
             GAYA Kita · Special Collection
           </p>
-          <h1 className="mt-4 font-cormorant text-[clamp(44px,8vw,76px)] font-semibold leading-[1.05] text-gaya-wine">
+          <h1 className="relative mt-4 font-cormorant text-[clamp(44px,8vw,76px)] font-semibold leading-[1.05] text-gaya-wine">
             Style Your Outfit
           </h1>
-          <div className="mt-5 flex items-center gap-3 text-gaya-gold" aria-hidden="true">
+          <div className="relative mt-5 flex items-center gap-3 text-gaya-gold" aria-hidden="true">
             <span className="h-px w-10 bg-gaya-gold" />
             <GoldSparkle />
             <span className="h-px w-10 bg-gaya-gold" />
           </div>
-          <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed">
+          <p className="relative mt-5 max-w-[60ch] text-[17px] leading-relaxed">
             GAYA sendiri tidak menjual dengan diskon — semua harga dan
             promo mengikuti marketplace masing-masing. Yang kami tawarkan
             di sini adalah <em>gayanya</em>: beberapa produk yang sudah
@@ -229,12 +258,12 @@ export default async function StyleYourOutfitPage() {
           </p>
 
           {bundles.length > 0 && (
-            <nav aria-label="Daftar look" className="mt-8 flex flex-wrap gap-2">
+            <nav aria-label="Daftar look" className="relative mt-8 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[820px]:flex-wrap min-[820px]:overflow-visible">
               {bundles.map((bundle, i) => (
                 <a
                   key={bundle.id}
                   href={`#look-${bundle.id}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-gaya-blush bg-gaya-cream-light px-4 text-sm font-medium text-gaya-wine transition duration-200 hover:border-gaya-wine hover:bg-gaya-wine hover:text-gaya-cream-light"
+                  className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-gaya-blush bg-gaya-cream-light/90 px-4 shadow-sm text-sm font-medium text-gaya-wine transition duration-200 hover:border-gaya-wine hover:bg-gaya-wine hover:text-gaya-cream-light"
                 >
                   Look {i + 1}: {bundle.name}
                 </a>
