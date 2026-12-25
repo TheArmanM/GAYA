@@ -9,34 +9,39 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getSiteProducts();
   const slugs = productSlugs(products);
 
+  // lastModified hanya diisi dari tanggal perubahan asli (artikel blog).
+  // Produk/halaman statis tidak punya tanggal perubahan yang tercatat,
+  // jadi lastModified dihilangkan daripada memalsukan kesegaran dengan
+  // waktu akses sitemap.
+  const latestArticle = articles
+    .map((a) => new Date(a.date))
+    .filter((d) => !Number.isNaN(d.getTime()))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+
   return [
     {
       url: `${base}/`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${base}/tentang-kami`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${base}/blog`,
-      lastModified: new Date(),
+      ...(latestArticle ? { lastModified: latestArticle } : {}),
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${base}/style-your-outfit`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     ...products.map((product) => ({
       url: `${base}${productPath(slugs.get(product.id) as string)}`,
-      lastModified: new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
