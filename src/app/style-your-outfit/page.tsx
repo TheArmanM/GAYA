@@ -42,17 +42,30 @@ function roleLabel(item: ResolvedBundleItem): string {
   const product = item.product;
   if (!product) return item.role;
   const text = `${product.category} ${product.name}`.toLowerCase();
-  if (/hijab|kerudung|pashmina|bergo/.test(text)) return "Kerudung";
-  if (/tas|bag|ransel|dompet/.test(text)) return "Tas";
-  if (/sepatu|flatshoes|heels|sneakers|sandal|mules|boots|wedges/.test(text))
-    return "Sepatu";
-  if (/gamis|dress|abaya/.test(text)) return "Dress";
-  if (/rok|celana|jeans|kulot|legging/.test(text)) return "Bawahan";
-  if (/kacamata|jam tangan|gelang|kalung|anting|aksesoris/.test(text))
-    return "Aksesoris";
-  if (/kemeja|blus|blouse|cardigan|atasan|kebaya|tunik|kaos|sweater|outer|blazer/.test(text))
-    return "Atasan";
-  return item.role;
+  // Kata kunci dicocokkan sebagai kata utuh (\b...\b): tanpa itu "tas"
+  // ikut cocok di dalam "atasan" (kemeja berlabel TAS) dan "bag" di dalam
+  // "baggy". Label diambil dari kata kunci yang muncul paling awal di
+  // kategori+nama, jadi kata jenis produk yang disebut duluan yang menang.
+  const rules: Array<[RegExp, string]> = [
+    [/\b(?:hijab|kerudung|pashmina|bergo)\b/, "Kerudung"],
+    [/\b(?:tas|bag|ransel|dompet)\b/, "Tas"],
+    [/\b(?:sepatu|flatshoes|heels|sneakers|sandal|mules|boots|wedges)\b/, "Sepatu"],
+    [/\b(?:gamis|dress|abaya)\b/, "Dress"],
+    [/\b(?:rok|celana|jeans|kulot|legging)\b/, "Bawahan"],
+    [/\b(?:kacamata|jam tangan|gelang|kalung|anting|aksesoris)\b/, "Aksesoris"],
+    [
+      /\b(?:kemeja|blus|blouse|cardigan|atasan|kebaya|tunik|kaos|sweater|outer|blazer|overshirt)\b/,
+      "Atasan",
+    ],
+  ];
+  let best: { index: number; label: string } | null = null;
+  for (const [pattern, label] of rules) {
+    const match = pattern.exec(text);
+    if (match && (!best || match.index < best.index)) {
+      best = { index: match.index, label };
+    }
+  }
+  return best?.label ?? item.role;
 }
 
 // Satu baris produk: seluruh baris adalah tautan afiliasi.
