@@ -37,10 +37,7 @@ const organizationJsonLd = {
     "Etalase kurasi make up dan pakaian yang simpel dan anggun untuk perempuan Indonesia.",
   url: SITE_URL,
   logo: `${SITE_URL}/logo/gaya-logo-utama.png`,
-  sameAs: [
-    "https://www.instagram.com/[username]",
-    "https://www.tiktok.com/@1minute_knowleding",
-  ],
+  sameAs: ["https://www.tiktok.com/@1minute_knowleding"],
 };
 
 function GoldSparkle({ className = "h-5 w-5" }: { className?: string }) {
@@ -131,7 +128,7 @@ export default function AboutPage() {
                 className="aspect-[3/4] w-full rounded-b-xl rounded-t-[999px] border border-gaya-blush object-cover"
               />
               <p className="mt-3 text-center text-xs uppercase tracking-[0.25em] text-gaya-text">
-                [Foto brand / model]
+                Gayamu, ceritamu
               </p>
             </div>
           </div>
@@ -294,7 +291,7 @@ export default function AboutPage() {
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-gaya-cream">
               Ke depan, GAYA akan meluncurkan koleksi fashion dan kosmetik
               sendiri — dimulai pelan-pelan, dari hal-hal yang benar-benar
-              kami pakai dan percayai. [Detail peluncuran menyusul di sini.]
+              kami pakai dan percayai.
             </p>
             <GoldSparkle className="mx-auto mt-8 h-5 w-5 text-gaya-gold-light" />
           </div>
@@ -317,15 +314,6 @@ export default function AboutPage() {
             >
               Lihat Etalase
             </Link>
-            <a
-              href="https://www.instagram.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center rounded-full border border-gaya-blush bg-gaya-cream-light px-6 text-sm font-medium text-gaya-wine transition hover:border-gaya-gold"
-              aria-label="Instagram GAYA (placeholder)"
-            >
-              Instagram [@instagram]
-            </a>
             <a
               href="https://www.tiktok.com/@1minute_knowleding"
               target="_blank"
