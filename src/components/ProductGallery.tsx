@@ -13,11 +13,14 @@ type Props = {
 
 export default function ProductGallery({ images, name, marketplace, tags }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const activeImage = images[activeIndex] ?? images[0];
+  const activeSrc = sizedImageUrl(activeImage, 1200);
+  const isLoaded = loadedSrc === activeSrc;
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl border border-[#E8C4C4]/60 bg-white">
+      <div className="relative overflow-hidden rounded-3xl border border-[#E8C4C4]/60 bg-gradient-to-br from-[#F7E8E8] via-white to-[#F3E2C7]">
         {tags.length > 0 && (
           <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-1">
             {tags.map((tag) => (
@@ -30,10 +33,23 @@ export default function ProductGallery({ images, name, marketplace, tags }: Prop
             ))}
           </div>
         )}
+        {!isLoaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#F7E8E8] via-[#FBF3EC] to-[#EFD9D9]"
+          />
+        )}
         <img
-          src={sizedImageUrl(activeImage, 1200)}
+          key={activeSrc}
+          src={activeSrc}
           alt={name}
-          className="aspect-[4/5] w-full object-cover sm:aspect-square"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          onLoad={() => setLoadedSrc(activeSrc)}
+          className={`relative aspect-[4/5] w-full object-cover transition-opacity duration-300 sm:aspect-square ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
         />
         <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#3E1B28]">
           {marketplace}

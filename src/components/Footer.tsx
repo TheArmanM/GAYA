@@ -1,50 +1,12 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Mail, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 
 async function getCurrentYear() {
   "use cache";
   cacheLife("max");
   return new Date().getFullYear();
-}
-
-function InstagramIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  );
-}
-
-function FacebookIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  );
 }
 
 export default async function Footer() {
@@ -67,16 +29,8 @@ export default async function Footer() {
             </p>
 
             <div className="flex gap-3 mt-5">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
-                <InstagramIcon size={18} />
-              </a>
-
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
-                <FacebookIcon size={18} />
-              </a>
-
-              <a href="mailto:hello@gaya.com" aria-label="Email" className="bg-gaya-cream-light p-3 rounded-full text-gaya-wine">
-                <Mail size={18} />
+              <a href="https://www.tiktok.com/@1minute_knowleding" target="_blank" rel="noopener noreferrer" aria-label="TikTok GAYA" className="bg-gaya-cream-light px-4 py-2.5 rounded-full text-sm font-medium text-gaya-wine">
+                TikTok
               </a>
             </div>
           </div>
@@ -97,7 +51,6 @@ export default async function Footer() {
             <h3 className="font-bold mb-5">Kategori</h3>
             <div className="flex flex-col gap-3 text-sm text-gaya-text">
               <Link href="/#products">Pakaian Wanita</Link>
-              <Link href="/#products">Pakaian Pria</Link>
               <Link href="/#products">Sepatu Wanita</Link>
               <Link href="/#products">Tas Wanita</Link>
             </div>

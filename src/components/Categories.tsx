@@ -11,6 +11,11 @@ type Props = {
 
 export default function Categories({ products }: Props) {
   const [expanded, setExpanded] = useState(false);
+  // Kategori tanpa produk tidak ditampilkan; otomatis muncul lagi
+  // begitu ada produknya.
+  const visibleCategories = categories.filter((category) =>
+    products.some((product) => product.category === category.slug),
+  );
 
   return (
     <section id="categories" className="max-w-7xl mx-auto px-5 lg:px-8 py-8 sm:py-10">
@@ -45,7 +50,7 @@ export default function Categories({ products }: Props) {
             : "flex snap-x gap-3 overflow-x-auto pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         }
       >
-        {categories.map((category) => {
+        {visibleCategories.map((category) => {
           const count = products.filter(
             (product) => product.category === category.slug,
           ).length;
@@ -70,7 +75,7 @@ export default function Categories({ products }: Props) {
               <div className="mt-2">
                 <h3 className="text-sm font-bold leading-tight">{category.name}</h3>
                 <p className="mt-1 text-xs text-[#8A5A68]">
-                  {count > 0 ? `${count} Items` : "Segera hadir"}
+                  {`${count} Items`}
                 </p>
                 <div className="mt-1.5 text-sm font-semibold">→</div>
               </div>

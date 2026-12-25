@@ -14,6 +14,15 @@ export default function ProductSection({ initialProducts }: Props) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const slugs = useMemo(() => productSlugs(initialProducts), [initialProducts]);
+  // Kategori tanpa produk disembunyikan dari filter; otomatis muncul
+  // lagi begitu ada produknya.
+  const visibleCategories = useMemo(
+    () =>
+      categories.filter((category) =>
+        initialProducts.some((product) => product.category === category.slug),
+      ),
+    [initialProducts],
+  );
 
   const filteredProducts = useMemo(() => {
     return initialProducts.filter((product) => {
@@ -77,7 +86,7 @@ export default function ProductSection({ initialProducts }: Props) {
           All Products
         </button>
 
-        {categories.map((category) => (
+        {visibleCategories.map((category) => (
           <button
             key={category.id}
             onClick={() => setActiveCategory(category.slug)}
