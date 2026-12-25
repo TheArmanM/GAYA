@@ -35,28 +35,31 @@ function GoldSparkle({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+// Label slot diturunkan dari produk aslinya (kategori + nama), bukan dari
+// data kurasi lama yang produknya bisa bergeser — label tidak akan salah
+// menempel (tas terbaca ATASAN, kemeja terbaca SEPATU, dst).
+function roleLabel(item: ResolvedBundleItem): string {
+  const product = item.product;
+  if (!product) return item.role;
+  const text = `${product.category} ${product.name}`.toLowerCase();
+  if (/hijab|kerudung|pashmina|bergo/.test(text)) return "Kerudung";
+  if (/tas|bag|ransel|dompet/.test(text)) return "Tas";
+  if (/sepatu|flatshoes|heels|sneakers|sandal|mules|boots|wedges/.test(text))
+    return "Sepatu";
+  if (/gamis|dress|abaya/.test(text)) return "Dress";
+  if (/rok|celana|jeans|kulot|legging/.test(text)) return "Bawahan";
+  if (/kacamata|jam tangan|gelang|kalung|anting|aksesoris/.test(text))
+    return "Aksesoris";
+  if (/kemeja|blus|blouse|cardigan|atasan|kebaya|tunik|kaos|sweater|outer|blazer/.test(text))
+    return "Atasan";
+  return item.role;
+}
+
 // Satu baris produk: seluruh baris adalah tautan afiliasi.
+// Slot placeholder (produk belum ada) tidak ditampilkan ke publik.
 function ProductRow({ item }: { item: ResolvedBundleItem }) {
   const { product } = item;
-
-  if (!product) {
-    return (
-      <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-gaya-blush bg-gaya-cream-light/60 px-4 py-3">
-        <p className="min-w-0 text-sm text-gaya-text">
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-gaya-gold">
-            {item.role}
-          </span>{" "}
-          ·{" "}
-          <span className="font-cormorant text-base font-semibold text-gaya-wine">
-            {item.placeholderName ?? "[Nama Produk]"}
-          </span>
-        </p>
-        <span className="shrink-0 rounded-full bg-gaya-blush/50 px-3 py-1 text-[11px] font-bold text-gaya-wine">
-          Segera hadir
-        </span>
-      </li>
-    );
-  }
+  if (!product) return null;
 
   return (
     <li>
@@ -77,7 +80,7 @@ function ProductRow({ item }: { item: ResolvedBundleItem }) {
         />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-gaya-gold">
-            {item.role}
+            {roleLabel(item)}
           </span>
           <span className="mt-0.5 line-clamp-2 font-cormorant text-lg font-semibold leading-snug text-gaya-wine-dark">
             {product.name}
@@ -192,7 +195,14 @@ function LookSection({
 }
 
 export default async function StyleYourOutfitPage() {
-  const bundles = await getSiteBundles();
+  // Sembunyikan slot placeholder dan look yang seluruhnya placeholder
+  // sampai produk aslinya ada; look nyata tetap tampil apa adanya.
+  const bundles = (await getSiteBundles())
+    .map((bundle) => ({
+      ...bundle,
+      items: bundle.items.filter((item) => item.product),
+    }))
+    .filter((bundle) => bundle.items.length > 0);
 
   const groups = new Map<string, ResolvedBundle[]>();
   for (const bundle of bundles) {
